@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameNexus · AI 赋能游戏出海服务平台</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Sora:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0f;--bg2:#12121a;--card:rgba(26,26,40,.6);--card-h:#222236;
+  --border:rgba(255,255,255,.05);--border2:#2a2a40;
+  --text:#e8e8f0;--text2:#8888a0;--text3:#55556a;
+  --orange:#ff6b35;--orange2:#ff8c42;--cyan:#00f0ff;--green:#00ff88;--purple:#a855f7;--rose:#ff2d6f;--blue:#3a8bfd;--gold:#ffd700;
+  --R:16px;
+}
+*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:'Noto Sans SC','Sora',sans-serif;background:var(--bg);color:var(--text);line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+::selection{background:var(--orange);color:#fff}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* Noise overlay */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.03;pointer-events:none;z-index:9999}
+/* Gradient BG */
+.gbg{position:fixed;inset:0;background:radial-gradient(ellipse at 20% 0%,rgba(0,240,255,.04) 0%,transparent 50%),radial-gradient(ellipse at 80% 100%,rgba(255,107,53,.03) 0%,transparent 50%);pointer-events:none;z-index:0}
+
+.wrap{max-width:1280px;margin:0 auto;padding:0 28px}
+.glass{background:var(--card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--border)}
+.text-g{background:linear-gradient(135deg,var(--orange),var(--orange2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+
+/* ── Nav ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;transition:all .5s}
+nav.scrolled{background:rgba(10,10,15,.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.nav-in{max-width:1280px;margin:0 auto;padding:0 28px;height:64px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;cursor:pointer;text-decoration:none}
+.logo-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--orange),var(--orange2));display:flex;align-items:center;justify-content:center;font-family:'Sora';font-weight:800;font-size:16px;color:#fff}
+.logo-text{font-family:'Sora';font-weight:700;font-size:16px;letter-spacing:-.3px}
+.nav-links{display:flex;gap:2px;margin-left:auto;margin-right:16px}
+.nav-links a{font-size:13px;color:var(--text2);padding:8px 16px;border-radius:10px;text-decoration:none;transition:.3s;font-weight:500}
+.nav-links a:hover{color:var(--text);background:rgba(255,255,255,.04)}
+.nav-back{display:none;align-items:center;gap:6px;font-size:13px;color:var(--text2);cursor:pointer;padding:6px 14px;border-radius:10px;border:1px solid var(--border);transition:.2s}
+.nav-back:hover{color:var(--text);border-color:var(--border2)}
+.btn-cta{background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;padding:9px 22px;border-radius:10px;font-weight:600;font-size:13px;border:none;cursor:pointer;transition:.3s}
+.btn-cta:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,107,53,.3)}
+
+/* ── Pages ── */
+.page{display:none;min-height:100vh;position:relative;z-index:1}.page.active{display:block;animation:fu .5s ease}
+@keyframes fu{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══ HERO ═══ */
+.hero{padding:160px 0 80px;position:relative}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 20px 8px 12px;border-radius:30px;font-size:13px;color:var(--text2);margin-bottom:32px}
+.hero-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(0,255,136,.4)}50%{box-shadow:0 0 0 7px rgba(0,255,136,0)}}
+.hero h1{font-family:'Sora';font-size:clamp(40px,6.5vw,72px);font-weight:800;line-height:1.08;letter-spacing:-2px;margin-bottom:20px}
+.hero-sub{font-size:clamp(18px,2.5vw,26px);font-weight:600;color:var(--text);margin-bottom:28px;font-family:'Sora';letter-spacing:-.5px;line-height:1.4}
+.hero-desc{font-size:17px;color:var(--text2);max-width:620px;line-height:1.85;font-weight:300}
+.hero-desc .hl-o{color:var(--orange);font-weight:600}
+.hero-desc .hl-c{color:var(--cyan);font-weight:600}
+.hero-desc .hl-g{color:var(--green);font-weight:600}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:36px}
+.stat{border-radius:var(--R);padding:28px 24px;text-align:center}
+.stat-v{font-family:'Sora';font-size:clamp(28px,3.5vw,40px);font-weight:700;margin-bottom:4px}
+.stat-v.c1{color:var(--orange)}.stat-v.c2{color:var(--cyan)}.stat-v.c3{color:var(--green)}
+.stat-l{font-size:13px;color:var(--text2)}
+@media(max-width:600px){.stats{grid-template-columns:1fr}.stat{padding:20px}}
+
+/* ═══ AI SECTION ═══ */
+.section{padding:48px 0;position:relative;z-index:1}
+.sec-badge{display:inline-block;padding:8px 18px;border-radius:30px;font-size:12px;color:var(--text2);margin-bottom:14px;letter-spacing:1px;font-family:'DM Mono'}
+.sec-h{font-family:'Sora';font-size:clamp(28px,4vw,44px);font-weight:700;letter-spacing:-.5px;margin-bottom:8px}
+.sec-p{color:var(--text2);font-size:15px;max-width:560px;font-weight:300}
+.ai-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:32px}
+@media(max-width:900px){.ai-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:550px){.ai-grid{grid-template-columns:1fr}}
+.ai-c{border-radius:var(--R);padding:32px 26px;position:relative;overflow:hidden;transition:.4s cubic-bezier(.16,1,.3,1)}
+.ai-c:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(0,0,0,.3)}
+.ai-c .top-bar{position:absolute;top:0;left:0;right:0;height:3px}
+.ai-c h3{font-family:'Sora';font-size:18px;font-weight:700;margin-bottom:10px}
+.ai-c p{font-size:13px;color:var(--text2);line-height:1.8;font-weight:300}
+.ai-c .num{margin-top:18px;font-family:'DM Mono';font-size:32px;font-weight:700}
+.ai-c .num-l{font-size:12px;color:var(--text3);margin-top:2px;letter-spacing:.5px}
+
+/* ═══ SERVICES ═══ */
+.svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:32px}
+@media(max-width:900px){.svc-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:550px){.svc-grid{grid-template-columns:1fr}}
+.svc{border-radius:var(--R);padding:28px 24px;cursor:pointer;transition:.4s cubic-bezier(.16,1,.3,1);position:relative;overflow:hidden}
+.svc:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(0,0,0,.3)}
+.svc .top-bar{position:absolute;top:0;left:0;right:0;height:3px}
+.svc-phase{display:inline-block;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:500;margin-bottom:14px}
+.svc-name{font-family:'Sora';font-size:20px;font-weight:700;margin-bottom:8px}
+.svc-brief{font-size:13px;color:var(--text2);line-height:1.7;font-weight:300;margin-bottom:16px}
+.svc-foot{display:flex;align-items:center;justify-content:space-between;padding-top:14px;border-top:1px solid var(--border2)}
+.svc-foot span{font-size:13px;color:var(--text2)}
+.svc-foot .arr{color:var(--text3);transition:.3s;font-family:'DM Mono'}
+.svc:hover .svc-foot .arr{color:var(--orange);transform:translateX(3px)}
+
+/* ═══ HOW ═══ */
+.how-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:32px}
+@media(max-width:800px){.how-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:500px){.how-grid{grid-template-columns:1fr}}
+.how{border-radius:var(--R);padding:28px 22px;transition:.4s cubic-bezier(.16,1,.3,1)}
+.how:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.how-n{font-family:'Sora';font-size:48px;font-weight:800;background:linear-gradient(180deg,rgba(255,255,255,.06),transparent);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;margin-bottom:12px}
+.how-t{font-size:16px;font-weight:700;margin-bottom:6px}
+.how-d{font-size:13px;color:var(--text2);line-height:1.7;font-weight:300}
+
+/* ═══ FOOTER ═══ */
+.footer{padding:40px 0;border-top:1px solid var(--border2);text-align:center}
+.footer p{font-size:12px;color:var(--text3);letter-spacing:.5px}
+
+/* ═══ SUBPAGE ═══ */
+.sub-hero{padding:120px 0 48px}
+.sub-badge{font-family:'DM Mono';font-size:12px;color:var(--text3);letter-spacing:2px;margin-bottom:16px;display:block}
+.sub-h{font-family:'Sora';font-size:clamp(28px,4vw,44px);font-weight:700;letter-spacing:-.5px;line-height:1.2;margin-bottom:16px;max-width:700px}
+.sub-p{font-size:16px;color:var(--text2);max-width:640px;line-height:1.9;font-weight:300}
+
+.items{padding:20px 0 80px;display:flex;flex-direction:column;gap:12px}
+.item{border-radius:var(--R);overflow:hidden;transition:.3s}
+.item:hover{border-color:var(--border2)}
+.item-h{padding:22px 26px;cursor:pointer;display:flex;align-items:center;gap:14px}
+.item-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.item-m{flex:1}
+.item-n{font-family:'Sora';font-size:17px;font-weight:600;letter-spacing:-.2px}
+.item-b{font-size:13px;color:var(--text2);margin-top:3px;font-weight:300}
+.item-tag{font-family:'DM Mono';font-size:10px;padding:5px 12px;border-radius:20px;flex-shrink:0;letter-spacing:.5px;font-weight:500}
+.item-tag.a{background:rgba(0,255,136,.08);color:var(--green)}
+.item-tag.s{background:rgba(255,107,53,.08);color:var(--orange)}
+.item-tag.e{background:rgba(168,85,247,.08);color:var(--purple)}
+.item-c{color:var(--text3);font-size:12px;transition:.3s;flex-shrink:0;font-family:'DM Mono'}
+.item.open .item-c{transform:rotate(180deg)}
+.item-body{display:none;border-top:1px solid var(--border2)}
+.item.open .item-body{display:block;animation:si .3s ease}
+@keyframes si{from{opacity:0}to{opacity:1}}
+.ic{padding:28px}
+.blk{margin-bottom:24px}.blk:last-child{margin-bottom:0}
+.blk h4{font-family:'Sora';font-size:14px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.blk h4 .bar{width:3px;height:14px;border-radius:2px;display:inline-block;flex-shrink:0}
+.blk p{font-size:14px;color:var(--text2);line-height:1.85;font-weight:300}
+.blk ul{list-style:none;padding:0}
+.blk ul li{font-size:14px;color:var(--text2);line-height:1.85;padding:3px 0 3px 18px;position:relative;font-weight:300}
+.blk ul li::before{content:'›';position:absolute;left:2px;color:var(--text3);font-weight:700}
+.blk table{width:100%;border-collapse:collapse;font-size:13px}
+.blk table th{text-align:left;padding:10px 14px;border-bottom:1px solid var(--border2);color:var(--text3);font-weight:500;font-family:'DM Mono';font-size:10px;letter-spacing:1px;text-transform:uppercase}
+.blk table td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--text2);font-weight:300}
+.blk table tr:last-child td{border-bottom:none}
+.blk table tr:hover td{background:rgba(255,255,255,.015)}
+
+/* ── Mobile ── */
+@media(max-width:500px){
+  .wrap{padding:0 16px}
+  .hero{padding:90px 0 32px}
+  .hero h1{letter-spacing:-1px;font-size:32px}
+  .hero-sub{font-size:17px}
+  .hero-desc{font-size:13px;line-height:1.75}
+  .section{padding:32px 0}
+  .sec-badge{font-size:10px;padding:6px 12px;margin-bottom:10px}
+  .sec-h{font-size:22px;letter-spacing:-.3px}
+  .sec-p{font-size:12px}
+  .nav-in{padding:0 14px;height:52px}
+  .nav-links{display:none}
+  .btn-cta{padding:6px 14px;font-size:11px;border-radius:8px}
+  .logo-text{font-size:13px}
+  .logo-icon{width:28px;height:28px;font-size:13px;border-radius:7px}
+  .stats{grid-template-columns:repeat(3,1fr);gap:8px;margin-top:24px}
+  .stat{padding:16px 10px;border-radius:12px}
+  .stat-v{font-size:22px}
+  .stat-l{font-size:11px}
+  .ai-grid{grid-template-columns:1fr;gap:10px;margin-top:20px}
+  .ai-c{padding:20px 16px;border-radius:12px}
+  .ai-c h3{font-size:15px;margin-bottom:6px}
+  .ai-c p{font-size:12px;line-height:1.7}
+  .ai-c .num{font-size:24px;margin-top:12px}
+  .ai-c .num-l{font-size:10px}
+  .svc-grid{grid-template-columns:1fr;gap:10px;margin-top:20px}
+  .svc{padding:20px 16px;border-radius:12px}
+  .svc-phase{font-size:10px;padding:3px 10px;margin-bottom:10px}
+  .svc-name{font-size:16px;margin-bottom:4px}
+  .svc-brief{font-size:12px;line-height:1.6;margin-bottom:12px}
+  .svc-foot{padding-top:10px}
+  .svc-foot span{font-size:11px}
+  .how-grid{grid-template-columns:1fr;gap:10px;margin-top:20px}
+  .how{padding:18px 16px;border-radius:12px}
+  .how-n{font-size:32px;margin-bottom:6px}
+  .how-t{font-size:14px;margin-bottom:4px}
+  .how-d{font-size:12px}
+  .footer{padding:28px 0}
+  .footer p{font-size:10px}
+  .sub-hero{padding:80px 0 28px}
+  .sub-badge{font-size:11px}
+  .sub-h{font-size:20px;margin-bottom:10px}
+  .sub-p{font-size:13px}
+  .items{padding:12px 0 48px;gap:8px}
+  .item{border-radius:12px}
+  .item-h{padding:14px 12px;gap:8px;flex-wrap:wrap}
+  .item-dot{width:6px;height:6px}
+  .item-n{font-size:14px}
+  .item-b{font-size:11px}
+  .item-tag{font-size:9px;padding:3px 8px;margin-top:2px}
+  .item-c{font-size:10px}
+  .ic{padding:16px 12px}
+  .blk{margin-bottom:18px}
+  .blk h4{font-size:12px;margin-bottom:8px}
+  .blk h4 .bar{width:2px;height:12px}
+  .blk p,.blk ul li{font-size:12px;line-height:1.75}
+  .blk ul li{padding-left:14px}
+  .blk table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:nowrap}
+  .blk table th,.blk table td{padding:7px 8px;font-size:10px}
+}
+</style>
+</head>
+<body>
+<div class="gbg"></div>
+
+<nav id="nav"><div class="nav-in">
+  <a class="logo" onclick="goHome()"><div class="logo-icon">G</div><span class="logo-text">GameNexus</span></a>
+  <div class="nav-back" id="nb" onclick="goHome()">← 返回</div>
+  <div class="nav-links" id="nl">
+    <a href="#ai-sec" onclick="ss(event,'ai-sec')">AI 能力</a>
+    <a href="#svc-sec" onclick="ss(event,'svc-sec')">服务</a>
+    <a href="#how-sec" onclick="ss(event,'how-sec')">模式</a>
+  </div>
+  <button class="btn-cta" onclick="ss(event,'svc-sec')">探索服务</button>
+</div></nav>
+
+<!-- ═══ HOME ═══ -->
+<div class="page active" id="page-home">
+
+<section class="hero wrap">
+  <h1>游戏出海<br><span class="text-g">全链路服务</span></h1>
+  <div class="hero-sub">AI 赋能，让中国游戏征服全球</div>
+  <p class="hero-desc">
+    从立项选型到全球发行，用 <span class="hl-o">AI 系统</span> + <span class="hl-c">产业资源</span> 替代传统发行商的高抽成绑定模式。全流程 AI 驱动，80%+ 环节自动化，帮助中小游戏团队高效出海。
+  </p>
+  <div class="stats">
+    <div class="stat glass"><div class="stat-v c1">9</div><div class="stat-l">服务环节</div></div>
+    <div class="stat glass"><div class="stat-v c2">47+</div><div class="stat-l">服务节点</div></div>
+    <div class="stat glass"><div class="stat-v c3">80%+</div><div class="stat-l">AI 自动化率</div></div>
+  </div>
+</section>
+
+<!-- ═══ AI ═══ -->
+<section class="section wrap" id="ai-sec">
+  <div class="sec-badge glass">AI CAPABILITY · AI 能力矩阵</div>
+  <div class="sec-h">不是工具升级，是<span class="text-g">成本结构的代际革命</span></div>
+  <div class="sec-p">六大 AI 核心能力已全部跑通工业化交付，直接改写被投团队的成本方程式</div>
+  <div class="ai-grid" id="aiG">
+    <div class="ai-c glass"><div class="top-bar" style="background:linear-gradient(90deg,var(--orange),transparent)"></div><h3>AI 美术生成</h3><p>本地 ComfyUI + SDXL，商用 Flux Schnell。覆盖立绘、场景、UI、广告全品类</p><div class="num" style="color:var(--orange)">80–95%</div><div class="num-l">美术成本降低</div></div>
+    <div class="ai-c glass"><div class="top-bar" style="background:linear-gradient(90deg,var(--cyan),transparent)"></div><h3>AI 多语翻译</h3><p>DeepL + GPT-4 + Google 三引擎路由，50+ 语言，关键文案人工终审</p><div class="num" style="color:var(--cyan)">75–85%</div><div class="num-l">翻译成本降低</div></div>
+    <div class="ai-c glass"><div class="top-bar" style="background:linear-gradient(90deg,var(--green),transparent)"></div><h3>AI 素材工厂</h3><p>静态图 / 短视频 / 多尺寸裁切。每周 5–10 支新创意，CTR 衰减自动迭代</p><div class="num" style="color:var(--green)">60–90%</div><div class="num-l">素材成本降低</div></div>
+    <div class="ai-c glass"><div class="top-bar" style="background:linear-gradient(90deg,var(--purple),transparent)"></div><h3>AI 合规扫描</h3><p>SDK 12 项隐私检测，5 语言隐私政策生成，内容评级预检，开箱合规校验</p><div class="num" style="color:var(--purple)">实时</div><div class="num-l">自动化预检</div></div>
+    <div class="ai-c glass"><div class="top-bar" style="background:linear-gradient(90deg,var(--blue),transparent)"></div><h3>AI 代码辅助</h3><p>Cursor + Copilot + Claude API。UI 代码、重复逻辑、单测、文档</p><div class="num" style="color:var(--blue)">30–50%</div><div class="num-l">开发效率提升</div></div>
+    <div class="ai-c glass"><div class="top-bar" style="background:linear-gradient(90deg,var(--rose),transparent)"></div><h3>AI 数据分析</h3><p>自动预警、留存异常检测、经济系统健康度监控。零成本数据栈方案</p><div class="num" style="color:var(--rose)">¥0</div><div class="num-l">小团队数据栈成本</div></div>
+  </div>
+</section>
+
+<!-- ═══ SERVICES ═══ -->
+<section class="section wrap" id="svc-sec">
+  <div class="sec-badge glass">SERVICE ECOSYSTEM · 产业链定位</div>
+  <div class="sec-h">全链路覆盖，每个环节都有交付标准</div>
+  <div class="sec-p">从立项到退出，9 大环节 · 47 个服务节点，点击查看详情</div>
+  <div class="svc-grid" id="svcG">
+    <div class="svc glass" onclick="goSub('plan')"><div class="top-bar" style="background:#3a8bfd"></div><div class="svc-phase" style="background:#3a8bfd15;color:#3a8bfd">研发期</div><div class="svc-name">立项策划</div><div class="svc-brief">数据驱动的品类选型、市场定位与商业模式设计</div><div class="svc-foot"><span>01 · 3 个服务节点</span><span class="arr">→</span></div></div>
+    <div class="svc glass" onclick="goSub('dev')"><div class="top-bar" style="background:#0ecdb0"></div><div class="svc-phase" style="background:#0ecdb015;color:#0ecdb0">研发期</div><div class="svc-name">研发支持</div><div class="svc-brief">AI 美术 · AI 代码 · 结构化外包——研发成本压到 1/3</div><div class="svc-foot"><span>02 · 3 个服务节点</span><span class="arr">→</span></div></div>
+    <div class="svc glass" onclick="goSub('test')"><div class="top-bar" style="background:#f0a030"></div><div class="svc-phase" style="background:#f0a03015;color:#f0a030">验证期</div><div class="svc-name">测试验证</div><div class="svc-brief">Soft Launch 全流程管理——用数据决定继续还是停止</div><div class="svc-foot"><span>03 · 3 个服务节点</span><span class="arr">→</span></div></div>
+    <div class="svc glass" onclick="goSub('comply')"><div class="top-bar" style="background:#9b6dff"></div><div class="svc-phase" style="background:#9b6dff15;color:#9b6dff">验证期</div><div class="svc-name">合规前置</div><div class="svc-brief">版号 · 隐私 · 税务 · 评级——上线前把合规坑填上</div><div class="svc-foot"><span>04 · 4 个服务节点</span><span class="arr">→</span></div></div>
+    <div class="svc glass" onclick="goSub('local')"><div class="top-bar" style="background:#00ff88"></div><div class="svc-phase" style="background:#00ff8815;color:#00ff88">出海期</div><div class="svc-name">本地化</div><div class="svc-brief">不只是翻译——语言、文化、商务材料的全面适配</div><div class="svc-foot"><span>05 · 3 个服务节点</span><span class="arr">→</span></div></div>
+    <div class="svc glass" onclick="goSub('pub')"><div class="top-bar" style="background:#ff6b9d"></div><div class="svc-phase" style="background:#ff6b9d15;color:#ff6b9d">出海期</div><div class="svc-name">发行对接</div><div class="svc-brief">34 家发行商数据库 + 智能匹配 + 合同谈判辅助</div><div class="svc-foot"><span>06 · 2 个服务节点</span><span class="arr">→</span></div></div>
+    <div class="svc glass" onclick="goSub('ua')"><div class="top-bar" style="background:#ff8c42"></div><div class="svc-phase" style="background:#ff8c4215;color:#ff8c42">运营期</div><div class="svc-name">推广获客</div><div class="svc-brief">AI 素材工厂 + CPI 基准 + 预算规划</div><div class="svc-foot"><span>07 · 2 个服务节点</span><span class="arr">→</span></div></div>
+    <div class="svc glass" onclick="goSub('ops')"><div class="top-bar" style="background:#00f0ff"></div><div class="svc-phase" style="background:#00f0ff15;color:#00f0ff">运营期</div><div class="svc-name">运营迭代</div><div class="svc-brief">数据体系 · IP 保护 · 社媒运营</div><div class="svc-foot"><span>08 · 3 个服务节点</span><span class="arr">→</span></div></div>
+    <div class="svc glass" onclick="goSub('eco')"><div class="top-bar" style="background:#ffd700"></div><div class="svc-phase" style="background:#ffd70015;color:#ffd700">全周期</div><div class="svc-name">政策申报</div><div class="svc-brief">游戏沪十条 · 徐汇专项 · 元宇宙补贴 · 资金申报辅导</div><div class="svc-foot"><span>09 · 3 个服务节点</span><span class="arr">→</span></div></div>
+  </div>
+</section>
+
+<!-- ═══ HOW ═══ -->
+<section class="section wrap" id="how-sec">
+  <div class="sec-badge glass">BUSINESS MODEL · 合作模式</div>
+  <div class="sec-h">轻量合作，<span class="text-g">按需服务</span></div>
+  <div class="how-grid">
+    <div class="how glass"><div class="how-n">01</div><div class="how-t">需求评估</div><div class="how-d">提交 Demo 或 Pitch Deck，快速评估出海可行性和服务匹配度</div></div>
+    <div class="how glass"><div class="how-n">02</div><div class="how-t">方案定制</div><div class="how-d">根据项目阶段和需求，定制 AI 服务组合和交付排期</div></div>
+    <div class="how glass"><div class="how-n">03</div><div class="how-t">服务启动</div><div class="how-d">AI 美术、翻译、合规、素材按需启动，月度交付、可量化验收</div></div>
+    <div class="how glass"><div class="how-n">04</div><div class="how-t">持续迭代</div><div class="how-d">上线后持续数据监控、素材迭代、运营支持，陪跑全生命周期</div></div>
+  </div>
+</section>
+
+<footer class="footer"><p>© 2025 GameNexus · 中国上海</p></footer>
+</div>
+
+<!-- ═══ SUBPAGE ═══ -->
+<div class="page" id="page-sub">
+  <section class="sub-hero wrap"><span class="sub-badge" id="sN"></span><h1 class="sub-h" id="sT"></h1><p class="sub-p" id="sI"></p></section>
+  <section class="wrap"><div class="items" id="sItems"></div></section>
+  <footer class="footer"><p>© 2025 GameNexus · 中国上海</p></footer>
+</div>
+
+<script>
+// Stages
+const STAGES=[{id:"plan",name:"立项策划",phase:"研发期",color:"#3a8bfd",brief:"数据驱动的品类选型、市场定位与商业模式设计——在动手开发前降低方向性风险",intro:"系统自动采集全球 200+ 品类市场数据，用 6 维评分模型筛选最适合小团队切入的赛道。",items:[{name:"品类选型引擎",brief:"6 维评分模型，数据驱动选赛道",tag:"a",sections:[{h:"我们帮你做什么",color:"var(--blue)",list:["自动采集 SensorTower / data.ai / AppMagic 全球品类趋势","6 维模型打分：市场规模、增速、集中度、开发成本、AI 赋能度、小团队可行性","输出《品类机会报告》含 TOP5 推荐赛道"]},{h:"你会得到",color:"var(--green)",list:["品类评分排名 + 对比矩阵","开发周期和预算估算","明确的立项建议"]}]},{name:"市场定位分层",brief:"T1/T2/T3 阶梯式测试路径",tag:"a",sections:[{h:"我们帮你做什么",color:"var(--blue)",list:["全球市场分 T1/T2/T3 三层，每层附 ARPU 和 CPI 基准","阶梯测试路径：菲律宾→北欧→澳洲/加拿大→美日韩","每阶段设定 Kill Line"]},{h:"你会得到",color:"var(--green)",list:["市场分层策略文档 + 用户画像","测试推广预算方案","节省 30–60% 买量试错成本"]}]},{name:"变现模型设计",brief:"双轨货币 + 混合变现 + 经济系统防崩溃",tag:"s",sections:[{h:"我们帮你做什么",color:"var(--blue)",list:["对比 4 种变现模型推荐最优方案","设计双轨货币、产出消耗模型、付费点布局","建立消耗产出比监控模板"]},{h:"行业参考",color:"var(--cyan)",p:"混合变现 D90 ROAS 146%，比纯 IAP 高 57%。合成/割草最优 IAP:IAA ≈ 80:20。"}]}]},{id:"dev",name:"研发支持",phase:"研发期",color:"#0ecdb0",brief:"AI 美术 · AI 代码 · 结构化外包——研发成本压到传统模式的 1/3",intro:"团队专注核心玩法，AI 美术管线和外包资源池解决其余环节。",items:[{name:"AI 美术生成系统",brief:"本地 SDXL + 云端 Flux，工业化管线",tag:"a",sections:[{h:"我们帮你做什么",color:"var(--blue)",list:["搭建 ComfyUI + SDXL 本地管线（Mac Mini M4）","商用出图：Flux Schnell，灵感：Leonardo.ai","版权边界已梳理：Flux Dev 禁止商用"]},{h:"成本对比",color:"var(--green)",table:{headers:["素材","传统外包","AI 方案","节省"],rows:[["角色立绘","¥700–3000","¥50–150","80–95%"],["UI图标×50","¥3K–15K","¥500–2K","75–87%"],["广告图×10","¥3K–30K","¥500–3K","80–90%"]]}}]},{name:"AI 代码辅助",brief:"Cursor + Copilot + Claude，效率提升 30–50%",tag:"s",sections:[{h:"我们帮你做什么",color:"var(--blue)",list:["配置工具矩阵","AI 最擅长：UI 代码、重复逻辑、单测、文档","3–5 人团队可节省 1–2 人工作量"]}]},{name:"外包资源池",brief:"结构化数据库 + 质量管控 SOP",tag:"s",sections:[{h:"我们帮你做什么",color:"var(--blue)",list:["2D/3D/音效/动画/翻译全覆盖","标准质量管控：3–5 次修改，IP 完全归你","AI 条款：低风险物料允许 AI 辅助换更低单价"]},{h:"报价基准",color:"var(--cyan)",table:{headers:["品类","个人画师","专业公司","AI辅助后"],rows:[["半身立绘","¥400–900","¥800–1500","¥100–300"],["全身立绘","¥700–1500","¥1500–3000","¥150–500"]]}}]}]},{id:"test",name:"测试验证",phase:"验证期",color:"#f0a030",brief:"Soft Launch 全流程管理——用数据决定继续还是停止",intro:"标准化 Soft Launch SOP，从菲律宾到北美分阶段验证。",items:[{name:"数据测试体系",brief:"Firebase + BigQuery，自动化看板",tag:"a",sections:[{h:"我们帮你做什么",color:"var(--blue)",list:["部署免费数据栈","标准化指标基准","每日自动更新看板"]},{h:"判断标准",color:"var(--cyan)",table:{headers:["指标","Kill","继续","优秀"],rows:[["D1 留存","<30%","35–45%",">50%"],["D7 留存","<12%","15–25%",">28%"],["首充转化","<1%","2–5%",">6%"]]}}]},{name:"Soft Launch 管理",brief:"4 阶段 SOP",tag:"s",sections:[{h:"4 阶段",color:"var(--blue)",list:["Phase 1 · 菲律宾（2–3 周，¥5–8 万）","Phase 2 · 北欧（3–4 周，¥10–15 万）","Phase 3 · 澳洲（4–6 周，¥15–25 万）","Phase 4 · Go 或 Kill"]}]},{name:"Kill/Go 决策",brief:"标准化决策矩阵",tag:"a",sections:[{h:"决策逻辑",color:"var(--blue)",table:{headers:["信号","行动","原因"],rows:[["D1<30% 连续 3 轮","Kill","核心循环不成立"],["D1>40% + D7>20%","Go","进入变现测试"],["LTV/CAC<1.5","Kill 商业化","重新设计付费点"]]}}]}]},{id:"comply",name:"合规前置",phase:"验证期",color:"#9b6dff",brief:"版号 · 隐私 · 税务 · 评级——上线前把所有合规坑填上",intro:"一次 GDPR 违规罚款 2000 万欧元起步。",items:[{name:"版号申请辅导",brief:"全流程陪跑 + 被拒原因预检",tag:"s",sections:[{h:"我们帮你做什么",color:"var(--blue)",list:["版号全流程辅导","自动检查清单","挂靠出版单位对接"]},{h:"被拒 TOP5",color:"var(--rose)",list:["敏感内容未清理","随机付费未公示概率","外文未完整汉化","防沉迷不合规","材料不齐"]}]},{name:"数据隐私合规",brief:"GDPR/CCPA/COPPA 自动扫描",tag:"a",sections:[{h:"覆盖法规",color:"var(--cyan)",table:{headers:["法规","地区","罚款上限"],rows:[["GDPR","欧盟","€2000万或营收4%"],["CCPA","加州","$7500/次"],["COPPA","美国","$50000/次"],["PIPL","中国","¥5000万或营收5%"]]}}]},{name:"税务架构",brief:"VIE+港/新加坡/直接出海",tag:"e",sections:[{h:"三种架构",color:"var(--blue)",table:{headers:["架构","适用","设立成本"],rows:[["VIE+香港","需版号+海外","5–15万"],["新加坡","纯出海","3–8万"],["直接出海","早期测试","0"]]}}]},{name:"内容评级预检",brief:"全球评级 + 开箱合规",tag:"a",sections:[{h:"高风险点",color:"var(--rose)",list:["比利时：开箱 = 赌博","荷兰：概率付费需许可证","日本：景品表示法","韩国：概率精确到小数点后两位"]}]}]},{id:"local",name:"本地化",phase:"出海期",color:"#00ff88",brief:"不只是翻译——语言、文化、商务材料的全面适配",intro:"好的本地化是让美国玩家觉得这就是美国游戏。",items:[{name:"AI 多语翻译",brief:"三引擎路由，50+ 语言",tag:"a",sections:[{h:"我们帮你做什么",color:"var(--blue)",list:["DeepL + GPT-4 + Google 多引擎","自动选最优组合","关键文案人工终审"]},{h:"成本",color:"var(--green)",p:"AI：¥150–400/万字 vs 传统：¥800–2000/万字。10 万字项目节省 ¥6–16 万。"}]},{name:"文化适配",brief:"文化规则库 + 自动扫描",tag:"a",sections:[{h:"典型雷区",color:"var(--rose)",list:["MENA：猪/酒/暴露——可能直接下架","韩国：旭日旗引发抵制","日本：白色菊花 = 丧事"]}]},{name:"英文商务材料",brief:"Pitch Deck / 商店页 / 投资人材料",tag:"s",sections:[{h:"Pitch 被拒 TOP5",color:"var(--rose)",list:["品类不匹配","财务模型脱离现实","没有 Demo","竞品对标荒谬","排期已满"]}]}]},{id:"pub",name:"发行对接",phase:"出海期",color:"#ff6b9d",brief:"34 家发行商数据库 + 智能匹配 + 合同谈判辅助",intro:"不是海投邮件，从 34 家筛选匹配最合适的 3–5 家。",items:[{name:"发行商匹配",brief:"34家×10维度数据库",tag:"a",sections:[{h:"覆盖",color:"var(--blue)",list:["日本7/韩国6/美欧10/东南亚5/MENA4/拉美2","10 维度标注","自动匹配 3–5 家"]},{h:"分成参考",color:"var(--cyan)",list:["纯代理：开发者 70–75%","全包型：开发者 45–55%"]}]},{name:"合同谈判辅助",brief:"逐条审核 + 风险标注",tag:"e",sections:[{h:"必须争取",color:"var(--green)",list:["IP 100% 归你","2–3 年期限","分区域授权","发行商有 KPI 义务","实时数据看板访问权"]}]}]},{id:"ua",name:"推广获客",phase:"运营期",color:"#ff8c42",brief:"AI 素材工厂 + CPI 基准 + 预算规划",intro:"买量最烧钱。AI 降素材成本，基准数据帮你避开烧钱陷阱。",items:[{name:"AI 素材工厂",brief:"批量生成 + CTR 衰减检测",tag:"a",sections:[{h:"我们帮你做什么",color:"var(--blue)",list:["静态/视频多格式","每周 5–10 支新创意","多平台多尺寸适配"]},{h:"成本",color:"var(--green)",table:{headers:["素材","传统","AI","节省"],rows:[["静态×10","¥3K–30K","¥500–1500","80–95%"],["15s视频×5","¥15K–100K","¥10K–25K","33–75%"]]}}]},{name:"买量投放指导",brief:"CPI 基准 + 烧钱陷阱清单",tag:"s",sections:[{h:"常见陷阱",color:"var(--rose)",list:["平台太多每个太薄","没设停损线","创意不够 CTR 衰减","不做地区梯度","只看安装不看留存"]}]}]},{id:"ops",name:"运营迭代",phase:"运营期",color:"#00f0ff",brief:"数据体系 · IP 保护 · 社媒运营",intro:"上线是运营的起点。",items:[{name:"数据分析体系",brief:"零成本数据栈方案",tag:"a",sections:[{h:"零成本栈",color:"var(--green)",list:["Firebase + GameAnalytics","Singular 免费归因","BigQuery 免费仓库","Metabase 开源看板","总成本 = ¥0"]}]},{name:"知识产权保护",brief:"商标 → 反外挂 → DMCA",tag:"s",sections:[{h:"常见威胁",color:"var(--rose)",list:["换皮抄袭","私服破解","代充黑卡","外挂脚本"]}]},{name:"社媒运营",brief:"国内 B 端 + 海外社区",tag:"s",sections:[{h:"渠道策略",color:"var(--blue)",list:["B 端：微信 + X + B站","国内：小红书 + 抖音","海外：Discord + Reddit + X"]}]}]},{id:"eco",name:"政策申报",phase:"全周期",color:"#ffd700",brief:"游戏沪十条 · 徐汇专项 · 元宇宙补贴 · 资金申报辅导",intro:"上海徐汇年营收 700 亿，米哈游/鹰角/莉莉丝等头部企业聚集，政策红利丰厚。",items:[{name:"产业政策对接",brief:"游戏沪十条 + 徐汇专项",tag:"e",sections:[{h:"可申报资金",color:"var(--blue)",list:["沪十条：每年 5000 万专项","徐汇：研发最高 100 万 + 上线后最高 500 万","元宇宙企业：最高 500 万开办费"]},{h:"产业规模",color:"var(--cyan)",list:["2024 年营收 700 亿，占上海超四成","规模以上企业 77 家"]}]},{name:"孵化器与园区",brief:"5 大孵化器 + 服务中心",tag:"e",sections:[{h:"核心载体",color:"var(--blue)",list:["漕河泾服务中心：响应 < 30 分钟","未来42·趣创：专注游戏孵化"]},{h:"生态",color:"var(--cyan)",p:"腾讯、网易、字节、米哈游、鹰角、莉莉丝、育碧。元宇宙企业 1200+，从业者 2 万+。"}]},{name:"人才与薪资",brief:"分岗位薪资基准",tag:"e",sections:[{h:"薪资参考",color:"var(--cyan)",table:{headers:["岗位","0–3年","3–5年","5年+"],rows:[["策划","¥15K–25K","¥20K–35K","¥30K–50K+"],["客户端","¥18K–28K","¥25K–40K","¥35K–60K+"],["美术","¥12K–22K","¥18K–30K","¥25K–60K"],["AI 算法","¥23K–39K","¥30K–50K+","¥40K–70K+"]]}}]}]}];
+
+const phaseColors={"研发期":"#3a8bfd","验证期":"#f0a030","出海期":"#00ff88","运营期":"#ff6b9d","全周期":"#a855f7"};
+const $=s=>document.querySelector(s);
+
+// Nav scroll
+window.addEventListener('scroll',()=>{$('#nav').classList.toggle('scrolled',window.scrollY>80)},{passive:true});
+
+function goHome(){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$('#page-home').classList.add('active');$('#nl').style.display='flex';$('#nb').style.display='none';window.scrollTo({top:0,behavior:'smooth'})}
+function ss(e,id){e.preventDefault();document.getElementById(id)?.scrollIntoView({behavior:'smooth'})}
+
+function goSub(id){
+  const s=STAGES.find(x=>x.id===id);if(!s)return;const i=STAGES.indexOf(s);
+  $('#sN').textContent=`0${i+1} · ${s.phase} · ${s.name}`;$('#sT').textContent=s.brief;$('#sI').textContent=s.intro;
+  const c=$('#sItems');c.innerHTML=s.items.map((it,j)=>{
+    const tc=it.tag==='a'?'a':it.tag==='s'?'s':'e';
+    const tt=it.tag==='a'?'AI 自动化':it.tag==='s'?'半自动':'专家服务';
+    const dc=it.tag==='a'?'var(--green)':it.tag==='s'?'var(--orange)':'var(--purple)';
+    let b='';(it.sections||[]).forEach(sec=>{
+      const bc=sec.color||'var(--blue)';
+      b+=`<div class="blk"><h4><span class="bar" style="background:${bc}"></span>${sec.h}</h4>`;
+      if(sec.p)b+=`<p>${sec.p}</p>`;
+      if(sec.list)b+='<ul>'+sec.list.map(l=>`<li>${l}</li>`).join('')+'</ul>';
+      if(sec.table){b+='<table><thead><tr>'+sec.table.headers.map(h=>`<th>${h}</th>`).join('')+'</tr></thead><tbody>';b+=sec.table.rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');b+='</tbody></table>';}
+      b+='</div>';
+    });
+    return `<div class="item glass" id="i-${id}-${j}"><div class="item-h" onclick="tg('${id}-${j}')"><div class="item-dot" style="background:${dc}"></div><div class="item-m"><div class="item-n">${it.name}</div><div class="item-b">${it.brief}</div></div><span class="item-tag ${tc}">${tt}</span><span class="item-c">▾</span></div><div class="item-body"><div class="ic">${b}</div></div></div>`;
+  }).join('');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$('#page-sub').classList.add('active');$('#nl').style.display='none';$('#nb').style.display='flex';window.scrollTo({top:0,behavior:'smooth'});
+}
+function tg(id){document.getElementById('i-'+id).classList.toggle('open')}
+</script>
+</body>
+</html>

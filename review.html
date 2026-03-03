@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>游戏测评系统 · GameScope</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Orbitron:wght@400;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #0a0a0f;
+  --bg-secondary: #12121a;
+  --bg-card: #1a1a28;
+  --bg-card-hover: #222236;
+  --accent-cyan: #00f0ff;
+  --accent-magenta: #ff2d6f;
+  --accent-gold: #ffd700;
+  --accent-green: #00ff88;
+  --accent-purple: #a855f7;
+  --text-primary: #e8e8f0;
+  --text-secondary: #8888a0;
+  --text-muted: #55556a;
+  --border: #2a2a40;
+  --glow-cyan: 0 0 20px rgba(0, 240, 255, 0.3);
+  --glow-magenta: 0 0 20px rgba(255, 45, 111, 0.3);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Noto Sans SC', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(0, 240, 255, 0.05) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 100%, rgba(255, 45, 111, 0.04) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+.app { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+/* Header */
+.header {
+  text-align: center;
+  padding: 50px 0 30px;
+  position: relative;
+}
+.header::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 200px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+}
+.logo {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 42px;
+  font-weight: 900;
+  letter-spacing: 4px;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-magenta));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  margin-bottom: 8px;
+}
+.subtitle {
+  font-size: 14px;
+  color: var(--text-secondary);
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  font-weight: 300;
+}
+
+/* Meta Info */
+.meta-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 30px;
+  margin: 30px 0;
+  animation: fadeUp 0.6s ease;
+}
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+.meta-field label {
+  display: block;
+  font-size: 11px;
+  color: var(--accent-cyan);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+.meta-field input, .meta-field select, .meta-field textarea {
+  width: 100%;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 16px;
+  color: var(--text-primary);
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 14px;
+  transition: border-color 0.3s, box-shadow 0.3s;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.meta-field select {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%238888a0' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+  cursor: pointer;
+}
+.meta-field select option {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  padding: 8px;
+  font-size: 16px;
+}
+.meta-field input:focus, .meta-field select:focus, .meta-field textarea:focus {
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.1);
+}
+.meta-field textarea { resize: vertical; min-height: 80px; }
+.section-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.section-title .icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+/* Category Tabs */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 30px 0 20px;
+  padding-bottom: 10px;
+}
+.tab {
+  padding: 10px 20px;
+  border-radius: 30px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.3s;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tab:hover { border-color: var(--accent-cyan); color: var(--text-primary); }
+.tab.active {
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.15), rgba(255, 45, 111, 0.1));
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+  box-shadow: var(--glow-cyan);
+}
+.tab .badge {
+  background: var(--bg-secondary);
+  border-radius: 10px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.tab.active .badge { background: rgba(0, 240, 255, 0.2); }
+
+/* Rating Cards */
+.category-panel { display: none; animation: fadeUp 0.4s ease; }
+.category-panel.active { display: block; }
+.rating-cards { display: flex; flex-direction: column; gap: 16px; }
+.rating-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  transition: all 0.3s;
+}
+.rating-card:hover {
+  border-color: rgba(0, 240, 255, 0.3);
+  background: var(--bg-card-hover);
+}
+.rating-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+.rating-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.rating-weight {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  background: var(--bg-secondary);
+  padding: 3px 10px;
+  border-radius: 6px;
+}
+.rating-desc {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+  line-height: 1.7;
+}
+.rating-criteria {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  background: rgba(0,0,0,0.2);
+  border-radius: 8px;
+  line-height: 1.8;
+  display: none;
+}
+.rating-criteria.show { display: block; }
+.toggle-criteria {
+  font-size: 11px;
+  color: var(--accent-cyan);
+  cursor: pointer;
+  margin-bottom: 14px;
+  display: inline-block;
+  opacity: 0.8;
+  transition: opacity 0.2s;
+}
+.toggle-criteria:hover { opacity: 1; }
+
+/* Slider */
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.slider-track {
+  flex: 1;
+  position: relative;
+  height: 6px;
+  background: var(--bg-secondary);
+  border-radius: 3px;
+  cursor: pointer;
+}
+.slider-fill {
+  position: absolute;
+  left: 0; top: 0; height: 100%;
+  border-radius: 3px;
+  transition: width 0.15s;
+}
+.slider-thumb {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--bg-primary);
+  border: 2px solid var(--accent-cyan);
+  cursor: grab;
+  transition: box-shadow 0.2s;
+  z-index: 2;
+}
+.slider-thumb:hover { box-shadow: var(--glow-cyan); }
+.slider-value {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 24px;
+  font-weight: 900;
+  min-width: 50px;
+  text-align: right;
+}
+.slider-max {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* Comment Box */
+.comment-box {
+  margin-top: 14px;
+}
+.comment-box textarea {
+  width: 100%;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  color: var(--text-primary);
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 13px;
+  resize: vertical;
+  min-height: 50px;
+  outline: none;
+  transition: border-color 0.3s;
+}
+.comment-box textarea:focus { border-color: var(--accent-cyan); }
+.comment-box textarea::placeholder { color: var(--text-muted); }
+
+/* Score Dashboard */
+.dashboard {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 30px;
+  margin: 30px 0;
+  position: sticky;
+  top: 20px;
+}
+.total-score-ring {
+  width: 180px; height: 180px;
+  margin: 0 auto 20px;
+  position: relative;
+}
+.total-score-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.total-score-ring .bg-ring { fill: none; stroke: var(--bg-secondary); stroke-width: 8; }
+.total-score-ring .fg-ring { fill: none; stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 0.5s ease, stroke 0.5s; }
+.total-score-num {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.total-score-num .num {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 48px;
+  font-weight: 900;
+}
+.total-score-num .label {
+  font-size: 11px;
+  color: var(--text-secondary);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+.grade-badge {
+  text-align: center;
+  margin-bottom: 24px;
+}
+.grade-badge span {
+  display: inline-block;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 6px 24px;
+  border-radius: 30px;
+  letter-spacing: 2px;
+}
+.cat-scores { display: flex; flex-direction: column; gap: 12px; }
+.cat-score-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cat-score-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  min-width: 80px;
+}
+.cat-score-bar-bg {
+  flex: 1;
+  height: 6px;
+  background: var(--bg-secondary);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.cat-score-bar {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.5s ease;
+}
+.cat-score-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  min-width: 36px;
+  text-align: right;
+}
+
+/* Layout */
+.main-layout {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 30px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .main-layout { grid-template-columns: 1fr; }
+  .dashboard { position: static; order: -1; }
+}
+
+@media (max-width: 550px) {
+  /* App container */
+  .app { padding: 10px; }
+  
+  /* Header */
+  .header { padding: 24px 0 18px; }
+  .logo { font-size: 24px; letter-spacing: 2px; }
+  .subtitle { font-size: 10px; letter-spacing: 3px; }
+  .header::after { width: 120px; }
+  
+  /* Meta section */
+  .meta-section { padding: 16px; margin: 16px 0; border-radius: 12px; }
+  .meta-grid { grid-template-columns: 1fr; gap: 12px; }
+  .meta-field label { font-size: 10px; letter-spacing: 1.5px; }
+  .meta-field input, .meta-field select { font-size: 16px; padding: 10px 12px; border-radius: 8px; }
+  .section-title { font-size: 15px; gap: 8px; margin-bottom: 16px; }
+  .section-title .icon { width: 28px; height: 28px; font-size: 14px; border-radius: 8px; }
+  
+  /* Game title display */
+  .game-title-display { font-size: 14px; }
+  
+  /* Tags */
+  .tag-list { gap: 4px; }
+  .tag { font-size: 9px; padding: 2px 6px; border-radius: 4px; }
+  
+  /* Tabs */
+  .tabs { gap: 6px; margin: 16px 0 12px; padding-bottom: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; flex-wrap: nowrap; }
+  .tab { padding: 8px 14px; font-size: 11px; white-space: nowrap; flex-shrink: 0; border-radius: 20px; }
+  .tab .badge { font-size: 10px; padding: 1px 6px; }
+  
+  /* Category panels */
+  .rating-cards { gap: 12px; }
+  .rating-card { padding: 16px; border-radius: 12px; }
+  .rating-header { flex-wrap: wrap; gap: 6px; }
+  .rating-name { font-size: 14px; }
+  .rating-weight { font-size: 10px; padding: 2px 8px; }
+  .rating-desc { font-size: 11px; margin-bottom: 8px; }
+  .toggle-criteria { font-size: 11px; margin-bottom: 10px; }
+  .rating-criteria { font-size: 11px; padding: 10px; }
+  
+  /* Sub items */
+  .sub-items { gap: 6px; }
+  .sub-item { padding: 8px 10px; border-radius: 8px; }
+  .sub-item-name { font-size: 11px; min-width: auto; }
+  
+  /* Slider */
+  .slider-row { gap: 10px; }
+  .slider-thumb { width: 18px; height: 18px; }
+  .slider-value { font-size: 20px; min-width: 40px; }
+  .slider-max { font-size: 10px; }
+  
+  /* Score badge */
+  .score-badge { font-size: 18px; min-width: 38px; }
+  
+  /* Comment box */
+  .comment-box { margin-top: 10px; }
+  .comment-box textarea { font-size: 12px; padding: 8px 10px; min-height: 40px; border-radius: 8px; }
+  
+  /* Dashboard */
+  .dashboard { padding: 18px; margin: 16px 0; border-radius: 12px; }
+  .total-score-ring { width: 130px; height: 130px; margin-bottom: 14px; }
+  .total-score-num .num { font-size: 34px; }
+  .total-score-num .label { font-size: 9px; letter-spacing: 2px; }
+  .grade-badge { margin-bottom: 16px; }
+  .grade-badge span { font-size: 12px; padding: 5px 18px; }
+  .cat-scores { gap: 8px; }
+  .cat-score-row { gap: 8px; }
+  .cat-score-label { font-size: 11px; min-width: 55px; }
+  .cat-score-bar-bg { height: 5px; }
+  .cat-score-val { font-size: 11px; min-width: 30px; }
+  
+  /* Layout */
+  .main-layout { gap: 12px; }
+  
+  /* Buttons */
+  .export-section { margin: 20px 0; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .btn { padding: 12px 24px; font-size: 13px; border-radius: 10px; width: 100%; justify-content: center; }
+  .btn-secondary { margin-left: 0; }
+  
+  /* Report overlay */
+  .report-overlay { padding: 16px 10px; }
+  .report-content { padding: 20px 16px; border-radius: 12px; }
+  .report-content h2 { font-size: 18px; }
+  .report-content h3 { font-size: 14px; margin: 16px 0 8px; }
+  .report-content p, .report-content li { font-size: 12px; line-height: 1.7; }
+  .report-close { top: 10px; right: 16px; font-size: 24px; }
+}
+
+/* Export Section */
+.export-section {
+  margin: 30px 0;
+  text-align: center;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 32px;
+  border-radius: 12px;
+  border: none;
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent-cyan), #0088ff);
+  color: var(--bg-primary);
+}
+.btn-primary:hover { box-shadow: var(--glow-cyan); transform: translateY(-2px); }
+.btn-secondary {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  margin-left: 12px;
+}
+.btn-secondary:hover { border-color: var(--accent-cyan); }
+
+/* Report Preview */
+.report-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  z-index: 100;
+  overflow-y: auto;
+  padding: 40px 20px;
+  backdrop-filter: blur(10px);
+}
+.report-overlay.show { display: block; }
+.report-content {
+  max-width: 800px;
+  margin: 0 auto;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 40px;
+}
+.report-content h2 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 24px;
+  margin-bottom: 8px;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-magenta));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.report-content h3 {
+  font-size: 16px;
+  color: var(--accent-cyan);
+  margin: 24px 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.report-content p, .report-content li {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.8;
+}
+.report-close {
+  position: fixed;
+  top: 20px;
+  right: 30px;
+  font-size: 32px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  z-index: 101;
+  transition: color 0.2s;
+}
+.report-close:hover { color: var(--accent-magenta); }
+
+/* Animations */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Color helpers */
+.color-cyan { color: var(--accent-cyan); }
+.color-magenta { color: var(--accent-magenta); }
+.color-gold { color: var(--accent-gold); }
+.color-green { color: var(--accent-green); }
+.color-purple { color: var(--accent-purple); }
+.bg-cyan { background: var(--accent-cyan); }
+.bg-magenta { background: var(--accent-magenta); }
+.bg-gold { background: var(--accent-gold); }
+.bg-green { background: var(--accent-green); }
+.bg-purple { background: var(--accent-purple); }
+
+.icon-cyan { background: rgba(0, 240, 255, 0.12); color: var(--accent-cyan); }
+.icon-magenta { background: rgba(255, 45, 111, 0.12); color: var(--accent-magenta); }
+.icon-gold { background: rgba(255, 215, 0, 0.12); color: var(--accent-gold); }
+.icon-green { background: rgba(0, 255, 136, 0.12); color: var(--accent-green); }
+.icon-purple { background: rgba(168, 85, 247, 0.12); color: var(--accent-purple); }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-primary); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="header">
+    <div class="logo">GAMESCOPE</div>
+    <div class="subtitle">专业游戏测评系统</div>
+  </header>
+
+  <!-- Game Meta Info -->
+  <section class="meta-section">
+    <div class="section-title"><span class="icon icon-cyan">📋</span> 基本信息</div>
+    <div class="meta-grid">
+      <div class="meta-field">
+        <label>游戏名称</label>
+        <input type="text" id="gameName" placeholder="例：黑神话：悟空">
+      </div>
+      <div class="meta-field">
+        <label>开发商</label>
+        <input type="text" id="developer" placeholder="例：Game Science">
+      </div>
+      <div class="meta-field">
+        <label>游戏平台</label>
+        <input type="text" id="platform" placeholder="例：PC / PS5 / iOS / Android">
+      </div>
+      <div class="meta-field">
+        <label>游戏类型</label>
+        <select id="genre">
+          <option value="">选择类型</option>
+          <option>动作冒险</option>
+          <option>角色扮演RPG</option>
+          <option>策略战棋</option>
+          <option>射击FPS/TPS</option>
+          <option>休闲益智</option>
+          <option>模拟经营</option>
+          <option>卡牌CCG</option>
+          <option>MOBA</option>
+          <option>合成/消除</option>
+          <option>Roguelike/Roguelite</option>
+          <option>生存建造</option>
+          <option>体育竞速</option>
+          <option>恐怖解谜</option>
+          <option>SLG</option>
+          <option>其他</option>
+        </select>
+      </div>
+      <div class="meta-field">
+        <label>测评版本</label>
+        <input type="text" id="version" placeholder="例：v1.0.2">
+      </div>
+      <div class="meta-field">
+        <label>测评日期</label>
+        <input type="date" id="reviewDate">
+      </div>
+    </div>
+    <div class="meta-field" style="margin-top:20px;">
+      <label>测评人 / 团队</label>
+      <input type="text" id="reviewer" placeholder="测评人名称">
+    </div>
+    <div class="meta-field" style="margin-top:16px;">
+      <label>一句话总评</label>
+      <textarea id="oneLiner" placeholder="用一句话概括这款游戏的核心体验..."></textarea>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <div class="main-layout">
+    <div class="left-col">
+      <!-- Category Tabs -->
+      <div class="tabs" id="tabs"></div>
+      <!-- Rating Panels -->
+      <div id="panels"></div>
+    </div>
+
+    <!-- Sticky Dashboard -->
+    <div class="right-col">
+      <div class="dashboard">
+        <div class="section-title" style="justify-content:center;"><span class="icon icon-magenta">📊</span> 评分总览</div>
+        <div class="total-score-ring">
+          <svg viewBox="0 0 100 100">
+            <circle class="bg-ring" cx="50" cy="50" r="42"/>
+            <circle class="fg-ring" id="scoreRing" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="263.9"/>
+          </svg>
+          <div class="total-score-num">
+            <span class="num" id="totalScoreNum">0</span>
+            <span class="label">总分</span>
+          </div>
+        </div>
+        <div class="grade-badge"><span id="gradeBadge" style="background:var(--bg-secondary);color:var(--text-muted);">待评分</span></div>
+        <div class="cat-scores" id="catScores"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export -->
+  <div class="export-section">
+    <button class="btn btn-primary" onclick="generateReport()">📄 生成测评报告</button>
+    <button class="btn btn-secondary" onclick="resetAll()">🔄 重置所有</button>
+  </div>
+</div>
+
+<!-- Report Overlay -->
+<div class="report-overlay" id="reportOverlay">
+  <div class="report-close" onclick="closeReport()">✕</div>
+  <div class="report-content" id="reportContent"></div>
+</div>
+
+<script>
+// ========== DATA ==========
+const categories = [
+  {
+    id: 'gameplay', name: '玩法设计', icon: '🎮', color: 'cyan', weight: 0.25,
+    items: [
+      { name: '核心玩法循环', weight: 3, desc: '游戏核心循环是否足够吸引人，能否产生持续的正反馈',
+        criteria: '10分：核心循环极度上瘾，创新且令人惊喜 | 7-9分：循环流畅有趣，有一定新意 | 4-6分：基本可玩但缺乏亮点 | 1-3分：循环无趣或有明显设计缺陷' },
+      { name: '关卡/内容设计', weight: 2, desc: '关卡、任务或内容的设计质量、多样性与节奏感',
+        criteria: '10分：每个关卡都精心打磨，节奏张弛有度 | 7-9分：整体优质，少数环节平淡 | 4-6分：有好的段落但不够一致 | 1-3分：重复、单调或设计混乱' },
+      { name: '操控手感', weight: 2, desc: '角色控制、技能释放、射击手感等操作层面的反馈质量',
+        criteria: '10分：手感丝滑、反馈精确，操作本身就是享受 | 7-9分：手感良好，偶有不适 | 4-6分：可以接受但不够精细 | 1-3分：操控迟滞或反馈不佳' },
+      { name: '难度曲线', weight: 1.5, desc: '难度递进是否合理，是否提供适当的挑战和成长感',
+        criteria: '10分：完美的心流体验，始终在挑战与成就之间平衡 | 7-9分：整体合理，有个别难度断层 | 4-6分：偶有挫败或无聊时刻 | 1-3分：严重失衡，劝退或无聊' },
+      { name: '系统深度', weight: 1.5, desc: '游戏系统（装备、技能、养成等）的深度、策略空间与可玩性',
+        criteria: '10分：系统深度极佳，数百小时仍有可探索空间 | 7-9分：系统完善，策略多样 | 4-6分：基本框架完整但缺乏深度 | 1-3分：系统浅薄或设计混乱' },
+    ]
+  },
+  {
+    id: 'visual', name: '视听表现', icon: '🎨', color: 'magenta', weight: 0.2,
+    items: [
+      { name: '美术风格', weight: 3, desc: '整体美术方向是否有辨识度，视觉一致性如何',
+        criteria: '10分：极具辨识度的独特美术风格，令人过目不忘 | 7-9分：风格统一且有特色 | 4-6分：中规中矩 | 1-3分：缺乏美术统一性' },
+      { name: '画面质量', weight: 2, desc: '材质、光影、模型精度、渲染效果等技术层面的画面表现',
+        criteria: '10分：业界顶级画面，每帧都是壁纸 | 7-9分：优秀的技术呈现 | 4-6分：达到同类作品平均水平 | 1-3分：画面粗糙或有技术缺陷' },
+      { name: '音乐音效', weight: 2, desc: '背景音乐品质、环境音效、交互音效的质量和沉浸感',
+        criteria: '10分：音乐音效俱佳，完美烘托氛围和情感 | 7-9分：音效优质，音乐有记忆点 | 4-6分：音效合格但缺少亮点 | 1-3分：音效粗糙或不协调' },
+      { name: 'UI/UX设计', weight: 2, desc: '界面布局、信息层级、交互逻辑、视觉引导的设计质量',
+        criteria: '10分：UI美观清晰，交互直觉自然 | 7-9分：整体良好，少数页面有改进空间 | 4-6分：可用但不够精致 | 1-3分：混乱或难以操作' },
+      { name: '动画/特效', weight: 1, desc: '角色动画、技能特效、转场效果等动态视觉元素的品质',
+        criteria: '10分：动画流畅精致，特效惊艳 | 7-9分：动画品质较高 | 4-6分：基本合格 | 1-3分：僵硬或粗糙' },
+    ]
+  },
+  {
+    id: 'narrative', name: '叙事内容', icon: '📖', color: 'gold', weight: 0.15,
+    items: [
+      { name: '故事/世界观', weight: 3, desc: '剧情设定、世界观构建、故事架构的质量和深度',
+        criteria: '10分：精彩绝伦的故事或宏大深邃的世界观 | 7-9分：故事吸引人，设定有趣 | 4-6分：故事合格但缺乏深度 | 1-3分：剧情无聊或设定混乱（无叙事元素可给N/A）' },
+      { name: '角色塑造', weight: 2, desc: '角色的性格刻画、成长弧线、对话质量与情感共鸣',
+        criteria: '10分：角色鲜活立体，令人难忘 | 7-9分：主要角色塑造良好 | 4-6分：角色功能化，缺乏个性 | 1-3分：角色扁平或令人反感' },
+      { name: '文本/对话质量', weight: 2, desc: '对话写作水平、本地化翻译质量、文本呈现方式',
+        criteria: '10分：文本精致优雅，对话自然生动 | 7-9分：写作水平优良 | 4-6分：达标但不出彩 | 1-3分：文本粗糙或翻译质量低' },
+      { name: '叙事方式', weight: 1.5, desc: '叙事手法是否有创意（环境叙事、多线叙事、交互叙事等）',
+        criteria: '10分：创新的叙事方式，与游戏玩法完美融合 | 7-9分：叙事手法较出色 | 4-6分：传统叙事但尚可 | 1-3分：叙事方式生硬或割裂' },
+    ]
+  },
+  {
+    id: 'tech', name: '技术品质', icon: '⚙️', color: 'green', weight: 0.15,
+    items: [
+      { name: '性能/流畅度', weight: 3, desc: '帧率稳定性、加载速度、内存优化等性能表现',
+        criteria: '10分：全平台流畅无比，加载极快 | 7-9分：整体流畅，极少卡顿 | 4-6分：可接受但有明显掉帧 | 1-3分：频繁卡顿或崩溃' },
+      { name: '稳定性/Bug', weight: 3, desc: '游戏崩溃频率、Bug严重程度、存档安全性',
+        criteria: '10分：极为稳定，几乎无Bug | 7-9分：少量小Bug不影响体验 | 4-6分：存在明显Bug但可接受 | 1-3分：严重Bug或频繁崩溃' },
+      { name: '网络/联机', weight: 2, desc: '网络延迟、匹配速度、联机稳定性（单机游戏可N/A）',
+        criteria: '10分：网络流畅，匹配快速 | 7-9分：整体良好，偶有波动 | 4-6分：有可感知的延迟 | 1-3分：频繁断线或严重延迟' },
+      { name: '平台适配', weight: 2, desc: '在目标平台上的适配质量（移动端触控、主机手柄等）',
+        criteria: '10分：完美适配，充分利用平台特性 | 7-9分：适配良好 | 4-6分：基本可用但有不适 | 1-3分：适配粗糙或存在明显问题' },
+    ]
+  },
+  {
+    id: 'monetize', name: '商业模式', icon: '💰', color: 'purple', weight: 0.15,
+    items: [
+      { name: '付费公平性', weight: 3, desc: '付费模式是否公平合理，是否存在P2W或强制付费',
+        criteria: '10分：纯买断或极度良心的免费模式 | 7-9分：付费合理，不影响核心体验 | 4-6分：有一定付费引导但可接受 | 1-3分：严重P2W或恶意付费设计' },
+      { name: '内容/性价比', weight: 2, desc: '相对价格提供的内容量、游戏时长和体验质量',
+        criteria: '10分：物超所值，内容极其丰富 | 7-9分：价格合理，内容充实 | 4-6分：基本值这个价 | 1-3分：内容空洞或定价过高' },
+      { name: '长线运营', weight: 2, desc: '版本更新频率、新内容质量、活动设计、运营态度',
+        criteria: '10分：持续高质量更新，社区活跃 | 7-9分：稳定更新，内容充实 | 4-6分：有更新但节奏不稳 | 1-3分：更新缓慢或纯圈钱（非运营类可N/A）' },
+      { name: '广告体验', weight: 1.5, desc: '广告频率、形式、对游戏体验的侵入程度',
+        criteria: '10分：无广告或完全不影响体验 | 7-9分：广告存在但设计得体 | 4-6分：广告有些烦人但可忍受 | 1-3分：广告泛滥严重影响体验' },
+    ]
+  },
+  {
+    id: 'global', name: '出海适配', icon: '🌍', color: 'cyan', weight: 0.1,
+    items: [
+      { name: '本地化质量', weight: 3, desc: '多语言翻译质量、文化适配、UI排版对多语言的支持',
+        criteria: '10分：原生级本地化，完美文化适配 | 7-9分：翻译质量高，基本无违和 | 4-6分：翻译达标但有改进空间 | 1-3分：机翻感重或文化不适' },
+      { name: '合规/法律', weight: 2, desc: '隐私政策、数据合规（GDPR等）、年龄分级、敏感内容处理',
+        criteria: '10分：全面合规，隐私保护到位 | 7-9分：主要合规，少量细节待完善 | 4-6分：基本合规但有风险点 | 1-3分：有明显合规隐患' },
+      { name: '支付/渠道', weight: 2, desc: '支付方式覆盖、海外商店适配、区域定价策略',
+        criteria: '10分：全球支付覆盖，定价合理 | 7-9分：主要市场覆盖良好 | 4-6分：基本覆盖但有缺失 | 1-3分：支付覆盖不足或定价失当' },
+      { name: '社区/社交', weight: 1.5, desc: '海外社区运营质量、社交功能适配、文化互动设计',
+        criteria: '10分：活跃的全球社区，优秀的社交设计 | 7-9分：有社区运营且效果良好 | 4-6分：基本社交功能但运营不足 | 1-3分：无海外社区或社交功能缺失' },
+    ]
+  },
+];
+
+const colorMap = {
+  cyan: { main: '#00f0ff', bg: 'rgba(0,240,255,0.12)', gradient: 'linear-gradient(135deg, #00f0ff, #0088ff)' },
+  magenta: { main: '#ff2d6f', bg: 'rgba(255,45,111,0.12)', gradient: 'linear-gradient(135deg, #ff2d6f, #ff6b9d)' },
+  gold: { main: '#ffd700', bg: 'rgba(255,215,0,0.12)', gradient: 'linear-gradient(135deg, #ffd700, #ffaa00)' },
+  green: { main: '#00ff88', bg: 'rgba(0,255,136,0.12)', gradient: 'linear-gradient(135deg, #00ff88, #00cc66)' },
+  purple: { main: '#a855f7', bg: 'rgba(168,85,247,0.12)', gradient: 'linear-gradient(135deg, #a855f7, #7c3aed)' },
+};
+
+// State
+const scores = {};
+const comments = {};
+categories.forEach(cat => {
+  cat.items.forEach((item, i) => {
+    const key = `${cat.id}_${i}`;
+    scores[key] = 0;
+    comments[key] = '';
+  });
+});
+
+let activeTab = 'gameplay';
+
+// ========== RENDER ==========
+function renderTabs() {
+  const tabsEl = document.getElementById('tabs');
+  tabsEl.innerHTML = categories.map(cat => {
+    const avg = getCatAvg(cat);
+    return `<div class="tab ${cat.id === activeTab ? 'active' : ''}" data-id="${cat.id}" onclick="switchTab('${cat.id}')">
+      <span>${cat.icon}</span>
+      <span>${cat.name}</span>
+      <span class="badge">${avg.toFixed(1)}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderPanels() {
+  const panelsEl = document.getElementById('panels');
+  panelsEl.innerHTML = categories.map(cat => {
+    const c = colorMap[cat.color];
+    return `<div class="category-panel ${cat.id === activeTab ? 'active' : ''}" id="panel_${cat.id}">
+      <div class="section-title">
+        <span class="icon icon-${cat.color}">${cat.icon}</span>
+        ${cat.name}
+        <span style="font-family:'JetBrains Mono';font-size:11px;color:var(--text-muted);font-weight:400;margin-left:auto;">权重 ${(cat.weight*100).toFixed(0)}%</span>
+      </div>
+      <div class="rating-cards">
+        ${cat.items.map((item, i) => {
+          const key = `${cat.id}_${i}`;
+          const val = scores[key];
+          return `<div class="rating-card">
+            <div class="rating-header">
+              <span class="rating-name">${item.name}</span>
+              <span class="rating-weight">权重 ×${item.weight}</span>
+            </div>
+            <div class="rating-desc">${item.desc}</div>
+            <div class="toggle-criteria" onclick="toggleCriteria(this)">▸ 查看评分标准</div>
+            <div class="rating-criteria">${item.criteria}</div>
+            <div class="slider-row">
+              <div class="slider-track" data-key="${key}" onmousedown="startDrag(event, '${key}', '${cat.color}')" ontouchstart="startDrag(event, '${key}', '${cat.color}')">
+                <div class="slider-fill" id="fill_${key}" style="width:${val*10}%;background:${c.gradient}"></div>
+                <div class="slider-thumb" id="thumb_${key}" style="left:${val*10}%"></div>
+              </div>
+              <div>
+                <div class="slider-value" id="val_${key}" style="color:${val > 0 ? c.main : 'var(--text-muted)'}">${val.toFixed(1)}</div>
+                <div class="slider-max">/ 10</div>
+              </div>
+            </div>
+            <div class="comment-box">
+              <textarea placeholder="补充评价..." oninput="comments['${key}']=this.value">${comments[key]}</textarea>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderDashboard() {
+  const total = getTotalScore();
+  const circumference = 2 * Math.PI * 42;
+  const offset = circumference * (1 - total / 10);
+  const ring = document.getElementById('scoreRing');
+  const num = document.getElementById('totalScoreNum');
+  const grade = getGrade(total);
+
+  ring.style.strokeDashoffset = offset;
+  ring.style.stroke = grade.ringColor;
+  num.textContent = total.toFixed(1);
+  num.style.color = grade.color;
+
+  const badge = document.getElementById('gradeBadge');
+  badge.textContent = grade.label;
+  badge.style.background = grade.bg;
+  badge.style.color = grade.color;
+
+  const catScoresEl = document.getElementById('catScores');
+  catScoresEl.innerHTML = categories.map(cat => {
+    const avg = getCatAvg(cat);
+    const c = colorMap[cat.color];
+    return `<div class="cat-score-row">
+      <span class="cat-score-label">${cat.icon} ${cat.name}</span>
+      <div class="cat-score-bar-bg"><div class="cat-score-bar" style="width:${avg*10}%;background:${c.gradient}"></div></div>
+      <span class="cat-score-val" style="color:${c.main}">${avg.toFixed(1)}</span>
+    </div>`;
+  }).join('');
+}
+
+// ========== LOGIC ==========
+function getCatAvg(cat) {
+  let wSum = 0, wTotal = 0;
+  cat.items.forEach((item, i) => {
+    const key = `${cat.id}_${i}`;
+    if (scores[key] > 0) {
+      wSum += scores[key] * item.weight;
+      wTotal += item.weight;
+    }
+  });
+  return wTotal > 0 ? wSum / wTotal : 0;
+}
+
+function getTotalScore() {
+  let wSum = 0, wTotal = 0;
+  categories.forEach(cat => {
+    const avg = getCatAvg(cat);
+    if (avg > 0) {
+      wSum += avg * cat.weight;
+      wTotal += cat.weight;
+    }
+  });
+  return wTotal > 0 ? wSum / wTotal : 0;
+}
+
+function getGrade(score) {
+  if (score >= 9) return { label: 'SSS · 神作', color: '#ffd700', bg: 'rgba(255,215,0,0.15)', ringColor: '#ffd700' };
+  if (score >= 8) return { label: 'S · 杰出', color: '#00ff88', bg: 'rgba(0,255,136,0.15)', ringColor: '#00ff88' };
+  if (score >= 7) return { label: 'A · 优秀', color: '#00f0ff', bg: 'rgba(0,240,255,0.15)', ringColor: '#00f0ff' };
+  if (score >= 6) return { label: 'B · 良好', color: '#a855f7', bg: 'rgba(168,85,247,0.15)', ringColor: '#a855f7' };
+  if (score >= 4) return { label: 'C · 中等', color: '#ff8800', bg: 'rgba(255,136,0,0.15)', ringColor: '#ff8800' };
+  if (score > 0) return { label: 'D · 不佳', color: '#ff2d6f', bg: 'rgba(255,45,111,0.15)', ringColor: '#ff2d6f' };
+  return { label: '待评分', color: '#55556a', bg: 'rgba(85,85,106,0.15)', ringColor: '#2a2a40' };
+}
+
+function switchTab(id) {
+  activeTab = id;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.id === id));
+  document.querySelectorAll('.category-panel').forEach(p => p.classList.toggle('active', p.id === `panel_${id}`));
+}
+
+function toggleCriteria(el) {
+  const criteria = el.nextElementSibling;
+  criteria.classList.toggle('show');
+  el.textContent = criteria.classList.contains('show') ? '▾ 收起评分标准' : '▸ 查看评分标准';
+}
+
+// Slider drag
+let dragging = null;
+function startDrag(e, key, color) {
+  e.preventDefault();
+  dragging = { key, color };
+  updateSlider(e);
+  document.addEventListener('mousemove', onDrag);
+  document.addEventListener('mouseup', endDrag);
+  document.addEventListener('touchmove', onDrag, { passive: false });
+  document.addEventListener('touchend', endDrag);
+}
+function onDrag(e) {
+  if (!dragging) return;
+  e.preventDefault();
+  updateSlider(e);
+}
+function endDrag() {
+  dragging = null;
+  document.removeEventListener('mousemove', onDrag);
+  document.removeEventListener('mouseup', endDrag);
+  document.removeEventListener('touchmove', onDrag);
+  document.removeEventListener('touchend', endDrag);
+}
+function updateSlider(e) {
+  if (!dragging) return;
+  const { key, color } = dragging;
+  const track = document.querySelector(`.slider-track[data-key="${key}"]`);
+  const rect = track.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  let pct = (clientX - rect.left) / rect.width;
+  pct = Math.max(0, Math.min(1, pct));
+  let val = Math.round(pct * 20) / 2; // 0.5 increments
+  val = Math.max(0, Math.min(10, val));
+  scores[key] = val;
+  const c = colorMap[color];
+  document.getElementById(`fill_${key}`).style.width = `${val*10}%`;
+  document.getElementById(`thumb_${key}`).style.left = `${val*10}%`;
+  const valEl = document.getElementById(`val_${key}`);
+  valEl.textContent = val.toFixed(1);
+  valEl.style.color = val > 0 ? c.main : 'var(--text-muted)';
+  renderTabs();
+  renderDashboard();
+}
+
+// ========== REPORT ==========
+function generateReport() {
+  const name = document.getElementById('gameName').value || '未命名游戏';
+  const dev = document.getElementById('developer').value || '-';
+  const plat = document.getElementById('platform').value || '-';
+  const genre = document.getElementById('genre').value || '-';
+  const ver = document.getElementById('version').value || '-';
+  const date = document.getElementById('reviewDate').value || new Date().toISOString().slice(0,10);
+  const reviewer = document.getElementById('reviewer').value || '-';
+  const oneLiner = document.getElementById('oneLiner').value || '';
+  const total = getTotalScore();
+  const grade = getGrade(total);
+
+  let html = `<h2>${name} — 测评报告</h2>
+    <p style="color:var(--text-muted);margin-bottom:20px;">
+      开发商：${dev} ｜ 平台：${plat} ｜ 类型：${genre} ｜ 版本：${ver}<br>
+      测评人：${reviewer} ｜ 日期：${date}
+    </p>`;
+  if (oneLiner) html += `<p style="font-size:16px;color:var(--text-primary);margin-bottom:24px;padding:16px;background:rgba(0,240,255,0.05);border-left:3px solid var(--accent-cyan);border-radius:0 8px 8px 0;">💬 ${oneLiner}</p>`;
+
+  html += `<div style="text-align:center;margin:24px 0;">
+    <span style="font-family:'Orbitron';font-size:64px;font-weight:900;color:${grade.color}">${total.toFixed(1)}</span>
+    <span style="font-size:20px;color:${grade.color};display:block;margin-top:4px;">${grade.label}</span>
+  </div>`;
+
+  // Radar overview
+  html += `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0;">`;
+  categories.forEach(cat => {
+    const avg = getCatAvg(cat);
+    const c = colorMap[cat.color];
+    html += `<div style="text-align:center;padding:12px;background:var(--bg-secondary);border-radius:10px;">
+      <div style="font-size:20px">${cat.icon}</div>
+      <div style="font-size:11px;color:var(--text-muted);margin:4px 0">${cat.name}</div>
+      <div style="font-family:'Orbitron';font-size:20px;font-weight:700;color:${c.main}">${avg.toFixed(1)}</div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  // Detail
+  categories.forEach(cat => {
+    const avg = getCatAvg(cat);
+    const c = colorMap[cat.color];
+    html += `<h3>${cat.icon} ${cat.name} <span style="float:right;font-family:'Orbitron';color:${c.main}">${avg.toFixed(1)}/10</span></h3>`;
+    html += '<ul style="padding-left:20px;">';
+    cat.items.forEach((item, i) => {
+      const key = `${cat.id}_${i}`;
+      const v = scores[key];
+      const cmt = comments[key];
+      html += `<li style="margin-bottom:8px;"><strong>${item.name}</strong>：<span style="color:${c.main};font-family:'JetBrains Mono'">${v.toFixed(1)}</span>/10`;
+      if (cmt) html += `<br><span style="color:var(--text-muted);font-size:12px;">📝 ${cmt}</span>`;
+      html += `</li>`;
+    });
+    html += '</ul>';
+  });
+
+  html += `<div style="margin-top:30px;padding-top:20px;border-top:1px solid var(--border);text-align:center;color:var(--text-muted);font-size:12px;">
+    Generated by GameScope 测评系统 · ${date}
+  </div>`;
+
+  document.getElementById('reportContent').innerHTML = html;
+  document.getElementById('reportOverlay').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeReport() {
+  document.getElementById('reportOverlay').classList.remove('show');
+  document.body.style.overflow = '';
+}
+
+function resetAll() {
+  if (!confirm('确认重置所有评分和评论？')) return;
+  Object.keys(scores).forEach(k => scores[k] = 0);
+  Object.keys(comments).forEach(k => comments[k] = '');
+  document.getElementById('gameName').value = '';
+  document.getElementById('developer').value = '';
+  document.getElementById('platform').value = '';
+  document.getElementById('genre').value = '';
+  document.getElementById('version').value = '';
+  document.getElementById('reviewDate').value = '';
+  document.getElementById('reviewer').value = '';
+  document.getElementById('oneLiner').value = '';
+  renderPanels();
+  renderTabs();
+  renderDashboard();
+}
+
+// ========== INIT ==========
+document.getElementById('reviewDate').value = new Date().toISOString().slice(0, 10);
+renderTabs();
+renderPanels();
+renderDashboard();
+</script>
+</body>
+</html>
