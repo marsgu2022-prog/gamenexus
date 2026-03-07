@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="数字小怪兽">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👾</text></svg>">
+<title>数字小怪兽</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#0f0e17;--card:#1a1932;--accent:#ff6b6b;--gold:#ffd93d;
+    --green:#6bffb8;--blue:#7ec8e3;--purple:#c77dff;--pink:#ff6f91;
+    --orange:#ff9a3c;--white:#f0f0f0;--gray:#6b6b8d;
+  }
+  html{height:-webkit-fill-available}
+  body{
+    font-family:'Fredoka','Noto Sans SC',sans-serif;
+    background:var(--bg);color:var(--white);
+    min-height:100vh;min-height:-webkit-fill-available;
+    overflow-x:hidden;
+    -webkit-tap-highlight-color:transparent;user-select:none;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .stars{position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:0}
+  .star{position:absolute;border-radius:50%;background:#fff;animation:twinkle var(--dur) ease-in-out infinite alternate}
+  @keyframes twinkle{from{opacity:.15;transform:scale(.8)}to{opacity:.9;transform:scale(1.3)}}
+  .game-container{
+    position:relative;z-index:1;max-width:520px;margin:0 auto;padding:12px 16px;
+    min-height:100vh;display:flex;flex-direction:column;
+  }
+
+  /* Top bar */
+  .top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:4px}
+  .score-display{display:flex;align-items:center;gap:5px;font-size:17px;font-weight:600}
+  .star-icon{font-size:20px}
+  .level-badge{background:linear-gradient(135deg,var(--purple),var(--pink));padding:3px 12px;border-radius:20px;font-size:13px;font-weight:600}
+  .streak-display{display:flex;align-items:center;gap:4px;font-size:15px;color:var(--orange);font-weight:600}
+  .diff-stars{font-size:12px;color:var(--gold);letter-spacing:1px}
+  .sound-toggle{font-size:20px;cursor:pointer;padding:4px;opacity:.7;transition:opacity .2s}
+  .sound-toggle:active{transform:scale(.9)}
+  .sound-toggle.on{opacity:1}
+
+  /* Timer */
+  .timer-bar-wrap{margin:4px 0 6px;display:none}
+  .timer-bar-wrap.active{display:block}
+  .timer-bar{height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden}
+  .timer-fill{height:100%;border-radius:3px;transition:width 1s linear;background:linear-gradient(90deg,var(--green),var(--gold),var(--accent))}
+  .timer-fill.danger{background:linear-gradient(90deg,var(--accent),#c73659)}
+  .timer-text{text-align:right;font-size:12px;color:var(--gray);margin-top:2px}
+
+  /* XP + Daily goal */
+  .progress-row{display:flex;gap:10px;margin:4px 0}
+  .progress-col{flex:1}
+  .progress-label{display:flex;justify-content:space-between;font-size:11px;color:var(--gray);margin-bottom:3px}
+  .progress-bar{height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden}
+  .xp-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--pink));border-radius:3px;transition:width .6s cubic-bezier(.34,1.56,.64,1)}
+  .daily-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--orange));border-radius:3px;transition:width .6s cubic-bezier(.34,1.56,.64,1)}
+
+  /* Monster */
+  .monster-zone{text-align:center;margin:4px 0 6px;position:relative}
+  .monster{font-size:64px;line-height:1;display:inline-block;filter:drop-shadow(0 4px 16px rgba(233,69,96,.25));transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+  .monster.happy{animation:bounce .5s cubic-bezier(.34,1.56,.64,1)}
+  .monster.sad{animation:shake .4s ease}
+  .monster.eating{animation:eat .6s ease}
+  @keyframes bounce{0%{transform:scale(1)}40%{transform:scale(1.3) rotate(-5deg)}70%{transform:scale(.9) rotate(3deg)}100%{transform:scale(1)}}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px) rotate(-2deg)}40%{transform:translateX(8px) rotate(2deg)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+  @keyframes eat{0%{transform:scale(1)}20%{transform:scale(1.15) rotate(-3deg)}40%{transform:scale(.85)}60%{transform:scale(1.2) rotate(3deg)}100%{transform:scale(1)}}
+  .monster-speech{background:var(--card);border:2px solid rgba(255,255,255,.08);border-radius:16px;padding:8px 14px;margin:6px auto;max-width:340px;font-size:14px;line-height:1.5;position:relative;animation:fadeUp .3s ease}
+  .monster-speech::after{content:'';position:absolute;top:-8px;left:50%;transform:translateX(-50%);border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:8px solid var(--card)}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+  /* Motivational banner */
+  .motivation-banner{
+    background:linear-gradient(135deg,rgba(199,125,255,.1),rgba(255,111,145,.1));
+    border:1px solid rgba(199,125,255,.2);border-radius:12px;
+    padding:6px 12px;margin:4px 0;text-align:center;
+    font-size:13px;color:var(--purple);font-weight:500;
+    animation:fadeUp .4s ease;
+  }
+
+  /* Target */
+  .target-zone{text-align:center;margin:4px 0}
+  .target-label{font-size:12px;color:var(--gray);letter-spacing:1px;text-transform:uppercase}
+  .target-number{font-size:48px;font-weight:700;background:linear-gradient(135deg,var(--gold),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.1;filter:drop-shadow(0 2px 8px rgba(245,197,66,.25))}
+
+  /* Equation */
+  .equation-display{background:var(--card);border:2px solid rgba(255,255,255,.06);border-radius:14px;padding:10px;margin:6px 0;min-height:46px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:22px;font-weight:600;flex-wrap:wrap}
+  .eq-num{background:rgba(126,200,227,.12);color:var(--blue);padding:3px 10px;border-radius:8px;animation:popIn .2s ease}
+  .eq-op{color:var(--gold);font-size:18px;padding:0 2px}
+  .eq-result{color:var(--gray);font-size:16px}
+  .eq-result.match{color:var(--green);font-weight:700}
+  .eq-result.over{color:var(--accent)}
+  @keyframes popIn{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+
+  /* Number grid */
+  .number-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0}
+  .num-btn{aspect-ratio:1;border:none;border-radius:14px;font-family:'Fredoka',sans-serif;font-size:26px;font-weight:600;cursor:pointer;transition:all .12s ease;color:#fff}
+  .num-btn:active{transform:scale(.88)}
+  .num-btn.selected{transform:scale(.82);opacity:.25;pointer-events:none}
+  .num-btn:nth-child(6n+1){background:linear-gradient(135deg,#e94560,#c73659)}
+  .num-btn:nth-child(6n+2){background:linear-gradient(135deg,#4ecca3,#38a87a)}
+  .num-btn:nth-child(6n+3){background:linear-gradient(135deg,#7ec8e3,#5ba3c2)}
+  .num-btn:nth-child(6n+4){background:linear-gradient(135deg,#c77dff,#a855d6)}
+  .num-btn:nth-child(6n+5){background:linear-gradient(135deg,#ff9a3c,#e08530)}
+  .num-btn:nth-child(6n){background:linear-gradient(135deg,#ff6f91,#d9567a)}
+
+  /* Op row */
+  .op-row{display:flex;gap:8px;margin:4px 0}
+  .op-btn{flex:1;padding:10px;border:2px solid rgba(255,255,255,.1);border-radius:12px;background:var(--card);color:var(--white);font-family:'Fredoka',sans-serif;font-size:20px;font-weight:600;cursor:pointer;transition:all .12s ease}
+  .op-btn:active{transform:scale(.93)}
+  .op-btn.active{border-color:var(--gold);background:rgba(245,197,66,.12);color:var(--gold)}
+
+  /* Action buttons */
+  .action-row{display:flex;gap:8px;margin:5px 0}
+  .action-btn{flex:1;padding:11px;border:none;border-radius:12px;font-family:'Fredoka','Noto Sans SC',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .12s ease}
+  .action-btn:active{transform:scale(.94)}
+  .btn-clear{background:rgba(255,255,255,.06);color:var(--gray)}
+  .btn-submit{background:linear-gradient(135deg,var(--green),#38a87a);color:#111}
+  .btn-submit:disabled{opacity:.25;pointer-events:none}
+  .btn-hint{background:rgba(245,197,66,.12);color:var(--gold);border:1px solid rgba(245,197,66,.25)}
+  .btn-undo{background:rgba(126,200,227,.12);color:var(--blue)}
+  .btn-reveal{background:rgba(199,125,255,.15);color:var(--purple);border:1px solid rgba(199,125,255,.3)}
+
+  /* Combos */
+  .combos-found{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0;min-height:24px}
+  .combo-tag{background:rgba(78,204,163,.1);border:1px solid rgba(78,204,163,.25);color:var(--green);padding:2px 8px;border-radius:8px;font-size:12px;font-weight:500;animation:popIn .3s ease}
+  .combo-tag.revealed{color:var(--purple);border-color:rgba(199,125,255,.3);background:rgba(199,125,255,.08)}
+  .found-label{font-size:12px;color:var(--gray);margin:5px 0 2px;text-align:left}
+
+  /* Badges */
+  .badges-row{display:flex;gap:6px;margin:4px 0;flex-wrap:wrap}
+  .badge{
+    display:inline-flex;align-items:center;gap:3px;
+    background:rgba(255,217,61,.08);border:1px solid rgba(255,217,61,.2);
+    padding:2px 8px;border-radius:10px;font-size:11px;color:var(--gold);
+    animation:popIn .4s ease;
+  }
+  .badge.new{animation:badgeGlow 1s ease infinite alternate}
+  @keyframes badgeGlow{from{box-shadow:0 0 4px rgba(255,217,61,.3)}to{box-shadow:0 0 12px rgba(255,217,61,.6)}}
+
+  /* Particles & Celebration */
+  .particle{position:fixed;pointer-events:none;z-index:100;font-size:22px;animation:particleFly 1s ease-out forwards}
+  @keyframes particleFly{0%{opacity:1;transform:translate(0,0) scale(1) rotate(0deg)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2) rotate(var(--rot))}}
+  .celebrate-overlay{position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:200;overflow:hidden}
+  .confetti-piece{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:confettiFall var(--fall-dur) ease-in forwards;opacity:.9}
+  @keyframes confettiFall{0%{transform:translateY(0) rotate(0deg) scale(1);opacity:1}80%{opacity:.8}100%{transform:translateY(var(--fall-dist)) rotate(var(--rot)) scale(.5);opacity:0}}
+  .flower-float{position:absolute;bottom:-40px;font-size:var(--fsize);animation:flowerRise var(--rise-dur) ease-out forwards}
+  @keyframes flowerRise{0%{transform:translateY(0) rotate(0deg) scale(.3);opacity:0}15%{opacity:1;transform:translateY(-80px) rotate(10deg) scale(1)}100%{transform:translateY(var(--rise-dist)) rotate(var(--rot)) scale(.6);opacity:0}}
+  .clap-burst{position:absolute;font-size:var(--csize);animation:clapPop .8s ease-out forwards;pointer-events:none}
+  @keyframes clapPop{0%{transform:scale(0) rotate(-20deg);opacity:0}30%{transform:scale(1.3) rotate(5deg);opacity:1}100%{transform:scale(.4) rotate(15deg) translateY(-60px);opacity:0}}
+
+  /* Screens */
+  .screen-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,14,23,.96);z-index:50;display:flex;align-items:center;justify-content:center;animation:fadeIn .3s ease;overflow-y:auto}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .screen-content{text-align:center;max-width:420px;padding:20px;width:100%}
+  .screen-content h1{font-size:28px;margin:8px 0;background:linear-gradient(135deg,var(--gold),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .screen-content h2{font-size:16px;margin:4px 0 10px;color:var(--gray)}
+  .screen-content p{color:var(--gray);font-size:13px;line-height:1.6;margin:6px 0}
+  .big-monster{font-size:80px;display:block;margin:4px 0;filter:drop-shadow(0 6px 24px rgba(233,69,96,.35))}
+  .start-btn{display:inline-block;margin-top:14px;padding:14px 44px;background:linear-gradient(135deg,var(--accent),#c73659);color:#fff;border:none;border-radius:50px;font-family:'Fredoka','Noto Sans SC',sans-serif;font-size:18px;font-weight:600;cursor:pointer;box-shadow:0 4px 20px rgba(233,69,96,.35)}
+  .start-btn:active{transform:scale(.95)}
+  .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+  .mode-card{padding:10px 8px;border:2px solid rgba(255,255,255,.1);border-radius:14px;background:var(--card);cursor:pointer;transition:all .2s;text-align:center}
+  .mode-card:active{transform:scale(.96)}
+  .mode-card.active{border-color:var(--gold);background:rgba(245,197,66,.08)}
+  .mode-card .mode-icon{font-size:26px;display:block;margin-bottom:2px}
+  .mode-card .mode-name{font-size:13px;font-weight:600;color:var(--white)}
+  .mode-card .mode-desc{font-size:10px;color:var(--gray);margin-top:1px}
+  .toggle-row{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0}
+  .toggle-label{font-size:13px;color:var(--gray)}
+  .toggle{width:44px;height:24px;border-radius:12px;background:rgba(255,255,255,.1);cursor:pointer;position:relative;transition:background .3s}
+  .toggle.on{background:var(--green)}
+  .toggle::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .3s}
+  .toggle.on::after{transform:translateX(20px)}
+
+  /* Level up */
+  .level-up-toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:300;text-align:center;animation:levelUpAnim 2s ease forwards;pointer-events:none}
+  .level-up-toast span{display:block;font-size:40px;font-weight:700;background:linear-gradient(135deg,var(--gold),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .level-up-toast .level-sub{font-size:16px;color:var(--green);margin-top:4px}
+  @keyframes levelUpAnim{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-60%) scale(.8)}}
+
+  /* Reveal modal */
+  .reveal-modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,14,23,.92);z-index:150;display:flex;align-items:center;justify-content:center;animation:fadeIn .3s ease}
+  .reveal-box{background:var(--card);border:2px solid rgba(199,125,255,.3);border-radius:20px;padding:20px;max-width:380px;width:90%;text-align:center}
+  .reveal-box h3{font-size:18px;color:var(--purple);margin-bottom:10px}
+  .reveal-answers{display:flex;flex-direction:column;gap:6px;margin:10px 0;max-height:200px;overflow-y:auto}
+  .reveal-answer-item{background:rgba(199,125,255,.08);border:1px solid rgba(199,125,255,.2);border-radius:10px;padding:6px 10px;font-size:15px;font-weight:600;color:var(--white)}
+  .ra-eq{color:var(--green)}
+  .reveal-close{margin-top:10px;padding:10px 28px;border:none;border-radius:30px;background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff;font-family:'Fredoka','Noto Sans SC',sans-serif;font-size:14px;font-weight:600;cursor:pointer}
+  .reveal-close:active{transform:scale(.95)}
+
+  /* Achievement toast */
+  .achievement-toast{
+    position:fixed;top:60px;left:50%;transform:translateX(-50%);
+    z-index:250;background:linear-gradient(135deg,rgba(255,217,61,.15),rgba(255,154,60,.15));
+    border:2px solid rgba(255,217,61,.4);border-radius:16px;
+    padding:12px 20px;text-align:center;
+    animation:achieveIn 3s ease forwards;pointer-events:none;
+  }
+  .achievement-toast .ach-icon{font-size:36px;display:block}
+  .achievement-toast .ach-title{font-size:14px;font-weight:700;color:var(--gold);margin-top:4px}
+  .achievement-toast .ach-desc{font-size:12px;color:var(--gray)}
+  @keyframes achieveIn{0%{opacity:0;transform:translateX(-50%) translateY(-30px) scale(.8)}10%{opacity:1;transform:translateX(-50%) translateY(0) scale(1.05)}20%{transform:translateX(-50%) scale(1)}80%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) translateY(-20px) scale(.9)}}
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+<div class="game-container" id="app"></div>
+<div id="celebrate-container"></div>
+<div id="reveal-container"></div>
+
+<script>
+// ============ AUDIO ENGINE (Web Audio API) ============
+class SFX {
+  constructor() {
+    this.enabled = true;
+    this.ctx = null;
+    this.initialized = false;
+  }
+
+  init() {
+    if (this.initialized) return;
+    try {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      this.initialized = true;
+    } catch(e) { this.enabled = false; }
+  }
+
+  play(type) {
+    if (!this.enabled || !this.ctx) return;
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    try { this['_' + type](); } catch(e) {}
+  }
+
+  // Tap / select number
+  _tap() {
+    const o = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    o.connect(g); g.connect(this.ctx.destination);
+    o.type = 'sine'; o.frequency.value = 800;
+    g.gain.setValueAtTime(0.15, this.ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.1);
+    o.start(); o.stop(this.ctx.currentTime + 0.1);
+  }
+
+  // Select operator
+  _opSelect() {
+    const o = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    o.connect(g); g.connect(this.ctx.destination);
+    o.type = 'triangle'; o.frequency.value = 600;
+    g.gain.setValueAtTime(0.12, this.ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.08);
+    o.start(); o.stop(this.ctx.currentTime + 0.08);
+  }
+
+  // Correct answer - happy arpeggio
+  _correct() {
+    const notes = [523, 659, 784, 1047]; // C5 E5 G5 C6
+    notes.forEach((freq, i) => {
+      const o = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      o.connect(g); g.connect(this.ctx.destination);
+      o.type = 'sine';
+      o.frequency.value = freq;
+      const t = this.ctx.currentTime + i * 0.1;
+      g.gain.setValueAtTime(0.2, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+      o.start(t); o.stop(t + 0.3);
+    });
+  }
+
+  // Wrong answer - gentle descending
+  _wrong() {
+    const o = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    o.connect(g); g.connect(this.ctx.destination);
+    o.type = 'sine';
+    o.frequency.setValueAtTime(400, this.ctx.currentTime);
+    o.frequency.linearRampToValueAtTime(250, this.ctx.currentTime + 0.25);
+    g.gain.setValueAtTime(0.12, this.ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.3);
+    o.start(); o.stop(this.ctx.currentTime + 0.3);
+  }
+
+  // Level up - triumphant fanfare
+  _levelUp() {
+    const notes = [523, 659, 784, 1047, 1319]; // C E G C E
+    const durs = [0.15, 0.15, 0.15, 0.15, 0.4];
+    let t = this.ctx.currentTime;
+    notes.forEach((freq, i) => {
+      const o = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      o.connect(g); g.connect(this.ctx.destination);
+      o.type = i === notes.length - 1 ? 'triangle' : 'sine';
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0.22, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + durs[i]);
+      o.start(t); o.stop(t + durs[i] + 0.05);
+      t += durs[i] * 0.8;
+    });
+  }
+
+  // All combos found - epic celebration chord
+  _allFound() {
+    const chords = [[523,659,784],[659,784,1047],[784,1047,1319]];
+    let t = this.ctx.currentTime;
+    chords.forEach((chord, ci) => {
+      chord.forEach(freq => {
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.connect(g); g.connect(this.ctx.destination);
+        o.type = 'sine'; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.15, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+        o.start(t); o.stop(t + 0.5);
+      });
+      t += 0.25;
+    });
+  }
+
+  // Streak sound - escalating pings
+  _streak(count) {
+    const baseFreq = 600 + Math.min(count, 10) * 80;
+    for (let i = 0; i < Math.min(count, 5); i++) {
+      const o = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      o.connect(g); g.connect(this.ctx.destination);
+      o.type = 'sine'; o.frequency.value = baseFreq + i * 100;
+      const t = this.ctx.currentTime + i * 0.06;
+      g.gain.setValueAtTime(0.1, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+      o.start(t); o.stop(t + 0.15);
+    }
+  }
+
+  // Achievement unlock
+  _achievement() {
+    const notes = [784, 988, 1175, 1319, 1568]; // G B D# E G
+    let t = this.ctx.currentTime;
+    notes.forEach((freq, i) => {
+      const o = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      o.connect(g); g.connect(this.ctx.destination);
+      o.type = 'triangle'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.18, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+      o.start(t); o.stop(t + 0.25);
+      t += 0.1;
+    });
+  }
+
+  // Button click
+  _click() {
+    const o = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    o.connect(g); g.connect(this.ctx.destination);
+    o.type = 'sine'; o.frequency.value = 1000;
+    g.gain.setValueAtTime(0.08, this.ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.05);
+    o.start(); o.stop(this.ctx.currentTime + 0.05);
+  }
+}
+
+const sfx = new SFX();
+
+// ============ CONSTANTS ============
+const MONSTERS = ['👾','🐙','🐲','👻','🤖','🦊','🐸','🦉','🐼','🦄','🐺','🦁','🐯','🦖','🐉'];
+const SPEECH_CORRECT = [
+  '太棒了！🎉','哇！你好聪明！✨','找到了！再来！🤩',
+  '厉害厉害！😋','数字大师！🌟','完美！👏','你太强了！🔥',
+  '妙啊！继续探索！💫','好厉害！怪兽好开心！🥳'
+];
+const SPEECH_WRONG = [
+  '差一点，再试试？😊','不太对哦，换个思路！',
+  '没关系，再来一次！💪','继续加油，你能行的~'
+];
+const SPEECH_HINT_ADD = ['试试两个数加起来~','先选最大的，看差多少~','三个小数也可以哦！'];
+const SPEECH_HINT_MIX = ['试试大数减小数！','加减混用更灵活！','先加后减？都试试！'];
+const SPEECH_HINT_MUL = ['想想乘法口诀~','哪两个数相乘接近？','乘完再加减试试！'];
+const CONFETTI_COLORS = ['#ff6b6b','#ffd93d','#6bffb8','#7ec8e3','#c77dff','#ff6f91','#ff9a3c','#fff'];
+const FLOWERS = ['🌸','🌺','🌼','🌻','🌹','💐','🏵️','🌷','🌈'];
+const CLAP_EMOJIS = ['👏','👏🏻','👏🏼','🎉','🥳','🏆','💪','👍'];
+const PARTICLES = ['⭐','✨','💫','🌟','❤️','🔥','💎','🎯','🏆'];
+
+// Motivational messages
+const MOTIVATIONS = [
+  '每一次尝试都让你变得更强！💪',
+  '数学就像探险，越走越有趣！🗺️',
+  '你的大脑正在变得超级厉害！🧠✨',
+  '错误是成功的垫脚石，继续加油！🌈',
+  '今天比昨天又进步了呢！📈',
+  '慢慢想，不着急，你会发现答案的！🔍',
+  '每发现一种新组合，都是一次小发明！💡',
+  '你是最棒的数字探险家！🌟',
+  '坚持就是胜利，你已经很厉害了！🏆',
+  '数字是你的朋友，它们在等你发现秘密！🤫'
+];
+
+// Achievements
+const ACHIEVEMENTS = {
+  first_combo: { icon: '🌟', title: '初次发现', desc: '找到第一个组合！' },
+  streak_3: { icon: '🔥', title: '连击高手', desc: '连续答对3次！' },
+  streak_5: { icon: '⚡', title: '超级连击', desc: '连续答对5次！' },
+  streak_10: { icon: '🌈', title: '传说连击', desc: '连续答对10次！' },
+  round_clear: { icon: '🏆', title: '全部通关', desc: '找到一轮所有组合！' },
+  level_3: { icon: '🐲', title: '小小冒险家', desc: '达到等级3！' },
+  level_5: { icon: '🦁', title: '数字勇士', desc: '达到等级5！' },
+  level_10: { icon: '👑', title: '数学之王', desc: '达到等级10！' },
+  score_50: { icon: '💎', title: '半百之星', desc: '总分达到50！' },
+  score_100: { icon: '🏅', title: '百分达人', desc: '总分达到100！' },
+  daily_goal: { icon: '📅', title: '今日目标', desc: '完成每日目标！' },
+  explorer: { icon: '🔭', title: '探索者', desc: '完成5轮挑战！' },
+};
+
+// ============ CELEBRATION ============
+function celebrateSuccess(intensity='normal') {
+  const container = document.getElementById('celebrate-container');
+  const overlay = document.createElement('div');
+  overlay.className = 'celebrate-overlay';
+  container.appendChild(overlay);
+  const counts = {
+    small:{confetti:15,flowers:4,claps:2},
+    normal:{confetti:35,flowers:8,claps:4},
+    big:{confetti:60,flowers:16,claps:7},
+    epic:{confetti:100,flowers:25,claps:10}
+  }[intensity]||{confetti:35,flowers:8,claps:4};
+
+  for(let i=0;i<counts.confetti;i++){
+    setTimeout(()=>{
+      const c=document.createElement('div');c.className='confetti-piece';
+      c.style.left=Math.random()*100+'%';
+      c.style.background=CONFETTI_COLORS[Math.floor(Math.random()*CONFETTI_COLORS.length)];
+      c.style.width=(6+Math.random()*8)+'px';c.style.height=(10+Math.random()*12)+'px';
+      c.style.borderRadius=Math.random()>.5?'50%':'2px';
+      c.style.setProperty('--fall-dur',(2+Math.random()*2)+'s');
+      c.style.setProperty('--fall-dist',(window.innerHeight+50)+'px');
+      c.style.setProperty('--rot',(Math.random()*720-360)+'deg');
+      overlay.appendChild(c);
+    },Math.random()*600);
+  }
+  for(let i=0;i<counts.flowers;i++){
+    setTimeout(()=>{
+      const f=document.createElement('div');f.className='flower-float';
+      f.textContent=FLOWERS[Math.floor(Math.random()*FLOWERS.length)];
+      f.style.left=(5+Math.random()*90)+'%';
+      f.style.setProperty('--fsize',(24+Math.random()*20)+'px');
+      f.style.setProperty('--rise-dur',(2+Math.random()*2)+'s');
+      f.style.setProperty('--rise-dist',-(window.innerHeight*.5+Math.random()*window.innerHeight*.4)+'px');
+      f.style.setProperty('--rot',(Math.random()*40-20)+'deg');
+      overlay.appendChild(f);
+    },Math.random()*800);
+  }
+  for(let i=0;i<counts.claps;i++){
+    setTimeout(()=>{
+      const cl=document.createElement('div');cl.className='clap-burst';
+      cl.textContent=CLAP_EMOJIS[Math.floor(Math.random()*CLAP_EMOJIS.length)];
+      cl.style.left=(10+Math.random()*80)+'%';cl.style.top=(20+Math.random()*60)+'%';
+      cl.style.setProperty('--csize',(32+Math.random()*24)+'px');
+      overlay.appendChild(cl);
+    },200+Math.random()*1200);
+  }
+  setTimeout(()=>overlay.remove(),intensity==='epic'?5000:intensity==='big'?4000:3000);
+}
+
+function spawnMiniParticles(el){
+  if(!el)return;const rect=el.getBoundingClientRect();
+  const cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+  for(let i=0;i<10;i++){
+    const p=document.createElement('div');p.className='particle';
+    p.textContent=PARTICLES[Math.floor(Math.random()*PARTICLES.length)];
+    const angle=(Math.PI*2/10)*i+Math.random()*.3,dist=40+Math.random()*100;
+    p.style.left=cx+'px';p.style.top=cy+'px';
+    p.style.setProperty('--dx',Math.cos(angle)*dist+'px');
+    p.style.setProperty('--dy',(Math.sin(angle)*dist-30)+'px');
+    p.style.setProperty('--rot',(Math.random()*360)+'deg');
+    document.body.appendChild(p);setTimeout(()=>p.remove(),1000);
+  }
+}
+
+function showAchievement(id) {
+  const a = ACHIEVEMENTS[id]; if(!a) return;
+  sfx.play('achievement');
+  const toast = document.createElement('div');
+  toast.className = 'achievement-toast';
+  toast.innerHTML = `<span class="ach-icon">${a.icon}</span><div class="ach-title">${a.title}</div><div class="ach-desc">${a.desc}</div>`;
+  document.body.appendChild(toast);
+  setTimeout(()=>toast.remove(), 3200);
+}
+
+// ============ GAME ============
+class Game {
+  constructor(){
+    this.score=0;this.level=1;this.xp=0;this.xpToNext=4;
+    this.streak=0;this.bestStreak=0;this.monster=MONSTERS[0];
+    this.mode='addsub';this.timerOn=false;this.timerMax=60;this.timerLeft=60;
+    this.timerInterval=null;this.screen='welcome';this.target=0;this.numbers=[];
+    this.steps=[];this.nextOp='+';this.foundCombos=[];this.allAnswers=[];
+    this.totalCombosForTarget=0;this.speechText='';this.monsterState='';
+    this.roundsCompleted=0;this.hintsUsed=0;this.totalCombosEver=0;
+    this.earnedAchievements=new Set();this.dailyGoal=10;this.dailyProgress=0;
+    this.motivationMsg=MOTIVATIONS[0];
+    this.render();
+  }
+
+  start(){
+    sfx.init(); sfx.play('click');
+    this.screen='playing';this.score=0;this.level=1;this.xp=0;
+    this.xpToNext=4;this.streak=0;this.bestStreak=0;
+    this.monster=MONSTERS[0];this.roundsCompleted=0;this.hintsUsed=0;
+    this.totalCombosEver=0;this.earnedAchievements=new Set();
+    this.dailyProgress=0;this.refreshMotivation();
+    this.generateRound();
+  }
+
+  refreshMotivation(){
+    this.motivationMsg=MOTIVATIONS[Math.floor(Math.random()*MOTIVATIONS.length)];
+  }
+
+  checkAchievement(id){
+    if(!this.earnedAchievements.has(id)){
+      this.earnedAchievements.add(id);
+      showAchievement(id);
+    }
+  }
+
+  getAvailableOps(){
+    if(this.mode==='add')return['+'];
+    if(this.mode==='addsub')return['+','-'];
+    return['+','-','×'];
+  }
+
+  generateRound(){
+    this.steps=[];this.foundCombos=[];this.nextOp='+';this.monsterState='';this.allAnswers=[];
+    if(this.timerOn){this.timerMax=Math.max(35,65-this.level*2);this.timerLeft=this.timerMax;this.startTimer();}
+    const lvl=this.level;
+    if(this.mode==='add')this.genAdd(lvl);
+    else if(this.mode==='addsub')this.genAddSub(lvl);
+    else if(this.mode==='multiply')this.genMultiply(lvl);
+    else Math.random()<.5?this.genMultiply(lvl):this.genAddSub(lvl);
+
+    this.allAnswers=this.findAllCombos();
+    this.totalCombosForTarget=this.allAnswers.length;
+    const shown=Math.min(this.totalCombosForTarget,12);
+    this.speechText=`找出等于 ${this.target} 的组合！（共${shown}种）`;
+    if(this.roundsCompleted>0&&this.roundsCompleted%3===0) this.refreshMotivation();
+    this.render();
+  }
+
+  genAdd(l){const min=6+l*2,max=Math.min(min+10,40);this.target=min+Math.floor(Math.random()*(max-min+1));this.numbers=this.buildNumbers(this.target,['+'],l)}
+  genAddSub(l){const min=5+l*2,max=Math.min(min+8,35);this.target=min+Math.floor(Math.random()*(max-min+1));this.numbers=this.buildNumbers(this.target,['+','-'],l)}
+  genMultiply(l){
+    const mt=[];for(let a=2;a<=9;a++)for(let b=2;b<=Math.min(9,a+2+l);b++)mt.push(a*b);
+    const pool=[...new Set(mt)].filter(t=>t>=4+l&&t<=12+l*5);
+    this.target=pool[Math.floor(Math.random()*pool.length)]||12;
+    this.numbers=this.buildNumbersMul(this.target,l);
+  }
+
+  buildNumbers(target,ops,lvl){
+    const nums=[],count=12;
+    for(let i=0;i<3;i++){const a=1+Math.floor(Math.random()*Math.max(1,target-1)),b=target-a;if(a>0&&b>0&&a<=25&&b<=25)nums.push(a,b);}
+    if(ops.includes('-'))for(let i=0;i<2;i++){const b=1+Math.floor(Math.random()*10),a=target+b;if(a<=30)nums.push(a,b);}
+    if(target>=6){const a=1+Math.floor(Math.random()*Math.max(1,Math.floor(target/3))),b=1+Math.floor(Math.random()*Math.max(1,Math.floor(target/3))),c=target-a-b;if(c>0&&c<=25)nums.push(a,b,c);}
+    while(nums.length<count)nums.push(1+Math.floor(Math.random()*Math.min(target+5,20)));
+    for(let i=nums.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[nums[i],nums[j]]=[nums[j],nums[i]];}
+    return nums.slice(0,count);
+  }
+
+  buildNumbersMul(target,lvl){
+    const nums=[],count=12;
+    for(let a=2;a<=Math.sqrt(target)+1;a++)if(target%a===0)nums.push(a,target/a);
+    for(let a=2;a<=9;a++){const b=Math.round(target/a);if(b>=2&&b<=12){const d=target-a*b;nums.push(a,b);if(d!==0&&Math.abs(d)<=9)nums.push(Math.abs(d));}}
+    const a=1+Math.floor(Math.random()*Math.max(1,target-1)),b=target-a;if(a>0&&b>0&&a<=18&&b<=18)nums.push(a,b);
+    while(nums.length<count)nums.push(1+Math.floor(Math.random()*Math.min(15,target)));
+    for(let i=nums.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[nums[i],nums[j]]=[nums[j],nums[i]];}
+    return nums.slice(0,count);
+  }
+
+  findAllCombos(){
+    const combos=[],seen=new Set(),n=this.numbers,ops=this.getAvailableOps(),target=this.target;
+    const add=(display,key)=>{if(!seen.has(key)){seen.add(key);combos.push({key,display});}};
+    for(let i=0;i<n.length;i++)if(n[i]===target)add(`${n[i]}`,`=${n[i]}`);
+    for(let i=0;i<n.length;i++)for(let j=0;j<n.length;j++){if(i===j)continue;for(const op of ops){if(this.calc(n[i],op,n[j])===target)add(`${n[i]} ${op} ${n[j]}`,this.comboKey([{v:n[i]},{op,v:n[j]}]));}}
+    for(let i=0;i<n.length;i++)for(let j=0;j<n.length;j++){if(j===i)continue;for(let k=0;k<n.length;k++){if(k===i||k===j)continue;
+      for(const o1 of['+','-'])for(const o2 of['+','-']){if(this.calc(this.calc(n[i],o1,n[j]),o2,n[k])===target)add(`${n[i]} ${o1} ${n[j]} ${o2} ${n[k]}`,this.comboKey([{v:n[i]},{op:o1,v:n[j]},{op:o2,v:n[k]}]));}
+      if(ops.includes('×'))for(const o2 of['+','-']){if(this.calc(n[i]*n[j],o2,n[k])===target)add(`${n[i]} × ${n[j]} ${o2} ${n[k]}`,this.comboKey([{v:n[i]},{op:'×',v:n[j]},{op:o2,v:n[k]}]));}
+    }}
+    return combos.slice(0,20);
+  }
+
+  comboKey(steps){const allAdd=steps.every((s,i)=>i===0||s.op==='+');if(allAdd)return steps.map(s=>s.v).sort((a,b)=>a-b).join('+');return steps.map((s,i)=>i===0?s.v:`${s.op}${s.v}`).join('');}
+  calc(a,op,b){if(op==='+')return a+b;if(op==='-')return a-b;if(op==='×')return a*b;return 0;}
+
+  selectNumber(index){
+    sfx.play('tap');
+    if(this.steps.some(s=>s.idx===index))return;
+    if(this.steps.length===0)this.steps.push({idx:index,op:null});
+    else{this.steps.push({idx:index,op:this.nextOp});this.nextOp='+';}
+    this.render();
+  }
+
+  setNextOp(op){sfx.play('opSelect');this.nextOp=op;this.render();}
+
+  getCurrentResult(){
+    if(this.steps.length===0)return null;
+    let r=this.numbers[this.steps[0].idx];
+    for(let i=1;i<this.steps.length;i++)r=this.calc(r,this.steps[i].op,this.numbers[this.steps[i].idx]);
+    return r;
+  }
+
+  undo(){sfx.play('click');if(this.steps.length>0)this.steps.pop();this.render();}
+
+  submit(){
+    const result=this.getCurrentResult();if(result===null)return;
+    const stepsData=this.steps.map(s=>({v:this.numbers[s.idx],op:s.op}));
+    const key=this.comboKey(stepsData);
+    const display=stepsData.map((s,i)=>i===0?s.v:`${s.op} ${s.v}`).join(' ');
+
+    if(result===this.target){
+      const alreadyFound=this.foundCombos.some(c=>c.key===key);
+      if(alreadyFound){
+        this.speechText='这个已经找到了～换一种！';this.monsterState='sad';
+        sfx.play('wrong');
+        setTimeout(()=>{this.monsterState='';this.render();},500);
+      } else {
+        // SUCCESS!
+        this.foundCombos.push({key,display,revealed:false});
+        const bonus=Math.max(1,this.steps.length);
+        this.score+=bonus*(1+Math.floor(this.streak/2));
+        this.streak++;this.totalCombosEver++;this.dailyProgress++;
+        if(this.streak>this.bestStreak)this.bestStreak=this.streak;
+        this.xp+=this.steps.length>=3?2:1;
+        this.monsterState='eating';
+        this.speechText=SPEECH_CORRECT[Math.floor(Math.random()*SPEECH_CORRECT.length)];
+
+        sfx.play('correct');
+        if(this.streak>=3)sfx._streak(this.streak);
+        spawnMiniParticles(document.querySelector('.monster'));
+        if(this.streak>=5)celebrateSuccess('big');
+        else if(this.streak>=3)celebrateSuccess('normal');
+        else celebrateSuccess('small');
+
+        // Achievements
+        if(this.totalCombosEver===1)this.checkAchievement('first_combo');
+        if(this.streak===3)this.checkAchievement('streak_3');
+        if(this.streak===5)this.checkAchievement('streak_5');
+        if(this.streak===10)this.checkAchievement('streak_10');
+        if(this.score>=50)this.checkAchievement('score_50');
+        if(this.score>=100)this.checkAchievement('score_100');
+        if(this.dailyProgress>=this.dailyGoal)this.checkAchievement('daily_goal');
+
+        setTimeout(()=>{this.monsterState='happy';this.render();setTimeout(()=>{this.monsterState='';this.render();},350);},300);
+
+        if(this.xp>=this.xpToNext)this.levelUp();
+
+        if(this.foundCombos.length>=this.totalCombosForTarget){
+          this.roundsCompleted++;
+          this.checkAchievement('round_clear');
+          if(this.roundsCompleted>=5)this.checkAchievement('explorer');
+          sfx.play('allFound');
+          setTimeout(()=>{
+            this.speechText='全部找到了！！太太太厉害了！🎉🎉🎉';
+            this.score+=10;celebrateSuccess('epic');this.render();
+            setTimeout(()=>this.generateRound(),2500);
+          },600);
+        }
+      }
+    } else {
+      this.streak=0;this.monsterState='sad';sfx.play('wrong');
+      const diff=result-this.target;
+      this.speechText=`${diff>0?'大了 '+diff:'小了 '+Math.abs(diff)}！${SPEECH_WRONG[Math.floor(Math.random()*SPEECH_WRONG.length)]}`;
+      setTimeout(()=>{this.monsterState='';this.render();},500);
+    }
+    this.steps=[];this.render();
+  }
+
+  levelUp(){
+    this.level++;this.xp=0;this.xpToNext=Math.min(4+this.level,12);
+    this.monster=MONSTERS[Math.min(this.level-1,MONSTERS.length-1)];
+    sfx.play('levelUp');celebrateSuccess('big');
+    if(this.level>=3)this.checkAchievement('level_3');
+    if(this.level>=5)this.checkAchievement('level_5');
+    if(this.level>=10)this.checkAchievement('level_10');
+    const toast=document.createElement('div');toast.className='level-up-toast';
+    toast.innerHTML=`<span>🎉 LEVEL ${this.level}!</span><div class="level-sub">新怪兽解锁！${this.monster}</div>`;
+    document.body.appendChild(toast);setTimeout(()=>toast.remove(),2200);
+  }
+
+  clear(){sfx.play('click');this.steps=[];this.render();}
+  skip(){sfx.play('click');this.streak=0;this.speechText='换一题！💪';if(this.timerInterval)clearInterval(this.timerInterval);this.generateRound();}
+
+  hint(){
+    sfx.play('click');
+    let hints;
+    if(this.mode==='multiply'||this.mode==='all')hints=SPEECH_HINT_MUL;
+    else if(this.mode==='addsub')hints=SPEECH_HINT_MIX;
+    else hints=SPEECH_HINT_ADD;
+    this.hintsUsed++;
+    if(this.hintsUsed>=3){
+      const unrevealed=this.allAnswers.filter(a=>!this.foundCombos.some(f=>f.key===a.key));
+      if(unrevealed.length>0)this.speechText=`💡 试试：${unrevealed[0].display} = ${this.target}`;
+      else this.speechText='全部找到了！👏';
+      this.hintsUsed=0;
+    } else this.speechText=hints[Math.floor(Math.random()*hints.length)];
+    this.render();
+  }
+
+  revealAnswers(){
+    sfx.play('click');
+    const container=document.getElementById('reveal-container');
+    const unrevealed=this.allAnswers.filter(a=>!this.foundCombos.some(f=>f.key===a.key));
+    const found=this.foundCombos;
+    let html='';
+    found.forEach(f=>{html+=`<div class="reveal-answer-item" style="opacity:.5">✅ ${f.display} <span class="ra-eq">= ${this.target}</span></div>`;});
+    unrevealed.forEach(a=>{html+=`<div class="reveal-answer-item">💡 ${a.display} <span class="ra-eq">= ${this.target}</span></div>`;});
+    container.innerHTML=`<div class="reveal-modal" onclick="if(event.target===this)game.closeReveal()"><div class="reveal-box"><h3>📖 所有答案 (${this.allAnswers.length}种)</h3><div class="reveal-answers">${html}</div><p style="font-size:12px;color:var(--gray);margin-top:8px">已找到${found.length}个 ${unrevealed.length>0?`· 还有${unrevealed.length}个`:'· 全部找到🎉'}</p><button class="reveal-close" onclick="game.closeReveal()">知道了！</button></div></div>`;
+  }
+
+  closeReveal(){document.getElementById('reveal-container').innerHTML='';}
+
+  toggleSound(){sfx.enabled=!sfx.enabled;if(sfx.enabled){sfx.init();sfx.play('tap');}this.render();}
+
+  startTimer(){
+    if(this.timerInterval)clearInterval(this.timerInterval);
+    this.timerInterval=setInterval(()=>{
+      this.timerLeft--;
+      if(this.timerLeft<=0){clearInterval(this.timerInterval);this.speechText='⏰ 时间到！';this.render();setTimeout(()=>this.generateRound(),1200);return;}
+      const w=document.querySelector('.timer-bar-wrap');
+      if(w){const f=w.querySelector('.timer-fill'),t=w.querySelector('.timer-text'),p=(this.timerLeft/this.timerMax)*100;f.style.width=p+'%';if(p<25)f.className='timer-fill danger';t.textContent=this.timerLeft+'s';}
+    },1000);
+  }
+
+  getDiffStars(){const m={add:1,addsub:2,multiply:3,all:4},b=m[this.mode]||1;return'★'.repeat(b+(this.timerOn?1:0))+'☆'.repeat(5-b-(this.timerOn?1:0));}
+
+  render(){
+    const app=document.getElementById('app');
+
+    if(this.screen==='welcome'){
+      app.innerHTML=`
+        <div class="screen-overlay">
+          <div class="screen-content">
+            <span class="big-monster">👾</span>
+            <h1>数字小怪兽</h1>
+            <h2>用数字魔法喂饱小怪兽！</h2>
+            <p>找出所有能凑出目标数字的组合<br>发现越多，怪兽越开心！</p>
+            <div class="mode-grid">
+              <div class="mode-card ${this.mode==='add'?'active':''}" onclick="game.mode='add';game.render()"><span class="mode-icon">➕</span><div class="mode-name">纯加法</div><div class="mode-desc">入门热身</div></div>
+              <div class="mode-card ${this.mode==='addsub'?'active':''}" onclick="game.mode='addsub';game.render()"><span class="mode-icon">➕➖</span><div class="mode-name">加减混合</div><div class="mode-desc">灵活运算</div></div>
+              <div class="mode-card ${this.mode==='multiply'?'active':''}" onclick="game.mode='multiply';game.render()"><span class="mode-icon">✖️</span><div class="mode-name">乘法挑战</div><div class="mode-desc">九九乘法表</div></div>
+              <div class="mode-card ${this.mode==='all'?'active':''}" onclick="game.mode='all';game.render()"><span class="mode-icon">🧠</span><div class="mode-name">全能模式</div><div class="mode-desc">随机混合</div></div>
+            </div>
+            <div class="toggle-row">
+              <span class="toggle-label">⏱ 限时</span>
+              <div class="toggle ${this.timerOn?'on':''}" onclick="game.timerOn=!game.timerOn;game.render()"></div>
+              <span style="width:16px"></span>
+              <span class="toggle-label">🔊 音效</span>
+              <div class="toggle ${sfx.enabled?'on':''}" onclick="game.toggleSound()"></div>
+            </div>
+            <button class="start-btn" onclick="game.start()">开始冒险！</button>
+          </div>
+        </div>`;
+      return;
+    }
+
+    // Playing
+    const result=this.getCurrentResult();
+    const resultClass=result===this.target?'match':(result!==null&&result>this.target?'over':'');
+    const ops=this.getAvailableOps();
+    const selIdx=this.steps.map(s=>s.idx);
+
+    let eqHTML='';
+    if(this.steps.length>0){
+      eqHTML=this.steps.map((s,i)=>{let h='';if(i>0)h+=`<span class="eq-op">${s.op}</span>`;h+=`<span class="eq-num">${this.numbers[s.idx]}</span>`;return h;}).join('')+`<span class="eq-result ${resultClass}">= ${result}</span>`;
+    } else eqHTML=`<span class="eq-result">选数字 → 运算符 → 数字</span>`;
+
+    const numsHTML=this.numbers.map((n,i)=>`<button class="num-btn ${selIdx.includes(i)?'selected':''}" onclick="game.selectNumber(${i})">${n}</button>`).join('');
+    const showOps=this.steps.length>=1;
+    const opsHTML=showOps?`<div class="op-row">${ops.map(op=>`<button class="op-btn ${this.nextOp===op?'active':''}" onclick="game.setNextOp('${op}')">${op}</button>`).join('')}</div>`:'';
+    const combosHTML=this.foundCombos.map(c=>`<span class="combo-tag">${c.display} = ${this.target}</span>`).join('');
+    const canSubmit=this.steps.length>=1;
+    const timerPct=this.timerOn?(this.timerLeft/this.timerMax)*100:0;
+    const dailyPct=Math.min((this.dailyProgress/this.dailyGoal)*100,100);
+
+    // Badges earned
+    const badgesHTML=[...this.earnedAchievements].map(id=>{const a=ACHIEVEMENTS[id];return a?`<span class="badge">${a.icon} ${a.title}</span>`:''}).join('');
+
+    app.innerHTML=`
+      <div class="top-bar">
+        <div class="score-display"><span class="star-icon">⭐</span><span>${this.score}</span></div>
+        <div class="diff-stars">${this.getDiffStars()}</div>
+        <div class="streak-display">${this.streak>0?`🔥x${this.streak}`:''}</div>
+        <div class="level-badge">Lv.${this.level}</div>
+        <div class="sound-toggle ${sfx.enabled?'on':''}" onclick="game.toggleSound()">${sfx.enabled?'🔊':'🔇'}</div>
+      </div>
+
+      <div class="timer-bar-wrap ${this.timerOn?'active':''}">
+        <div class="timer-bar"><div class="timer-fill ${timerPct<25?'danger':''}" style="width:${timerPct}%"></div></div>
+        <div class="timer-text">${this.timerLeft}s</div>
+      </div>
+
+      <div class="progress-row">
+        <div class="progress-col">
+          <div class="progress-label"><span>EXP</span><span>${this.xp}/${this.xpToNext}</span></div>
+          <div class="progress-bar"><div class="xp-fill" style="width:${(this.xp/this.xpToNext)*100}%"></div></div>
+        </div>
+        <div class="progress-col">
+          <div class="progress-label"><span>🎯 今日目标</span><span>${this.dailyProgress}/${this.dailyGoal}</span></div>
+          <div class="progress-bar"><div class="daily-fill" style="width:${dailyPct}%"></div></div>
+        </div>
+      </div>
+
+      <div class="motivation-banner">${this.motivationMsg}</div>
+
+      <div class="monster-zone">
+        <div class="monster ${this.monsterState}">${this.monster}</div>
+        <div class="monster-speech">${this.speechText}</div>
+      </div>
+
+      <div class="target-zone">
+        <div class="target-label">目标</div>
+        <div class="target-number">${this.target}</div>
+      </div>
+
+      <div class="equation-display">${eqHTML}</div>
+      <div class="number-grid">${numsHTML}</div>
+      ${opsHTML}
+
+      <div class="action-row">
+        <button class="action-btn btn-undo" onclick="game.undo()">↩</button>
+        <button class="action-btn btn-clear" onclick="game.clear()">清除</button>
+        <button class="action-btn btn-hint" onclick="game.hint()">💡 提示</button>
+        <button class="action-btn btn-submit" ${canSubmit?'':'disabled'} onclick="game.submit()">确定！</button>
+      </div>
+      <div class="action-row">
+        <button class="action-btn btn-reveal" onclick="game.revealAnswers()">📖 看答案</button>
+        <button class="action-btn btn-clear" onclick="game.skip()">跳过 ⏭</button>
+        <button class="action-btn btn-clear" onclick="game.screen='welcome';game.render();clearInterval(game.timerInterval)">🏠</button>
+      </div>
+
+      ${this.foundCombos.length>0?`<div class="found-label">已找到 ${this.foundCombos.length}/${this.totalCombosForTarget} 种组合：</div><div class="combos-found">${combosHTML}</div>`:''}
+      ${badgesHTML?`<div class="badges-row">${badgesHTML}</div>`:''}
+    `;
+  }
+}
+
+// Stars
+(function(){const c=document.getElementById('stars');for(let i=0;i<60;i++){const s=document.createElement('div');s.className='star';s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';const sz=1+Math.random()*2;s.style.width=sz+'px';s.style.height=sz+'px';s.style.setProperty('--dur',(2+Math.random()*3)+'s');s.style.animationDelay=Math.random()*3+'s';c.appendChild(s);}})();
+const game=new Game();
+</script>
+</body>
+</html>
